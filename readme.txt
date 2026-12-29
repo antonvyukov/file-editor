@@ -4,7 +4,7 @@ Tags: file manager, zip archive, code editor, media preview, upload
 Requires at least: 6.0
 Tested up to: 6.7
 Requires PHP: 7.4
-Stable tag: 1.37
+Stable tag: 1.38
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -23,6 +23,11 @@ Standalone WordPress file manager with no external CDN or Composer dependencies:
 
 == Installation ==
 
-1. Upload file-editor-1.37.zip via Plugins -> Add New -> Upload Plugin.
+1. Upload file-editor-1.38.zip via Plugins -> Add New -> Upload Plugin.
 2. Activate the plugin.
 3. Open File Editor from the WordPress admin menu.
+
+== Changelog ==
+
+= 1.38 =
+* Added native WordPress updates from public GitHub Releases.

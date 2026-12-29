@@ -1,0 +1,30 @@
+name: Release
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check version and build ZIP
+        shell: bash
+        run: |
+          VERSION="${GITHUB_REF_NAME#v}"
+          [[ "$GITHUB_REF_NAME" =~ ^v[0-9]+(\.[0-9]+)+$ ]] || { echo 'Invalid release tag'; exit 1; }
+          grep -qE "^ \* Version: +${VERSION//./\\.}[[:space:]]*$" file-editor.php || { echo "Plugin header must match $VERSION"; exit 1; }
+          grep -qF "define( 'FILE_EDITOR_VERSION', '$VERSION' )" file-editor.php || { echo "FILE_EDITOR_VERSION must match $VERSION"; exit 1; }
+          grep -qxF "Stable tag: $VERSION" readme.txt || { echo "Stable tag must match $VERSION"; exit 1; }
+          mkdir -p build/file-editor
+          cp -R admin assets includes file-editor.php readme.txt README.md uninstall.php build/file-editor/
+          cd build
+          zip -qr "../file-editor-$VERSION.zip" file-editor
+          unzip -t "../file-editor-$VERSION.zip"
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" "file-editor-${GITHUB_REF_NAME#v}.zip" --verify-tag --generate-notes

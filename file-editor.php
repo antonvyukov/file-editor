@@ -3,7 +3,7 @@
  * Plugin Name:       File Editor
  * Plugin URI:        https://wordpress.org/
  * Description:       Standalone WordPress file manager with directory tree, uploads, ZIP archives, media previews, and a full-screen code editor with syntax highlighting.
- * Version:           1.37
+ * Version:           1.38
  * Requires at least: 6.0
  * Requires PHP:      7.4
  * Author:            Web-Steps - клуб веб-разработчиков на WordPress
@@ -11,12 +11,13 @@
  * License:           GPLv2 or later
  * License URI:       https://www.gnu.org/licenses/gpl-2.0.html
  * Text Domain:       file-editor
+ * Update URI:        https://github.com/antonvyukov/file-editor
  */
 
 defined( 'ABSPATH' ) || exit;
 
 if ( ! defined( 'FILE_EDITOR_VERSION' ) ) {
-    define( 'FILE_EDITOR_VERSION', '1.37' );
+    define( 'FILE_EDITOR_VERSION', '1.38' );
 }
 if ( ! defined( 'FILE_EDITOR_PLUGIN_FILE' ) ) {
     define( 'FILE_EDITOR_PLUGIN_FILE', __FILE__ );
@@ -37,6 +38,7 @@ require_once plugin_dir_path( __FILE__ ) . 'includes/class-flmngr-backend.php';
 require_once plugin_dir_path( __FILE__ ) . 'includes/class-flmngr-archives.php';
 require_once plugin_dir_path( __FILE__ ) . 'includes/class-flmngr-editor.php';
 require_once plugin_dir_path( __FILE__ ) . 'admin/class-flmngr-admin.php';
+require_once plugin_dir_path( __FILE__ ) . 'includes/class-file-editor-updater.php';
 
 /**
  * Default plugin options stored on activation.
@@ -86,6 +88,8 @@ add_action( 'plugins_loaded', function() {
 
     $editor = new FILE_EDITOR_Editor( $security );
     $editor->register_hooks();
+
+    ( new FILE_EDITOR_Updater() )->register_hooks();
 
     if ( is_admin() ) {
         $admin = new FILE_EDITOR_Admin( $security );
