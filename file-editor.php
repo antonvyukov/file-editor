@@ -2,8 +2,8 @@
 /**
  * Plugin Name:       File Editor
  * Plugin URI:        https://wordpress.org/
- * Description:       Standalone WordPress file manager with directory tree, uploads, ZIP archives, media previews, and a full-screen code editor with syntax highlighting.
- * Version:           1.38
+ * Description:       Файловый менеджер WordPress с деревом каталогов, многовкладочным редактором кода, ZIP-архивами и просмотром медиафайлов.
+ * Version:           1.39
  * Requires at least: 6.0
  * Requires PHP:      7.4
  * Author:            Web-Steps - клуб веб-разработчиков на WordPress
@@ -17,7 +17,7 @@
 defined( 'ABSPATH' ) || exit;
 
 if ( ! defined( 'FILE_EDITOR_VERSION' ) ) {
-    define( 'FILE_EDITOR_VERSION', '1.38' );
+    define( 'FILE_EDITOR_VERSION', '1.39' );
 }
 if ( ! defined( 'FILE_EDITOR_PLUGIN_FILE' ) ) {
     define( 'FILE_EDITOR_PLUGIN_FILE', __FILE__ );

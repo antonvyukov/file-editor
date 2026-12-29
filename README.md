@@ -4,7 +4,7 @@
 
 Плагин предназначен для разработчиков, администраторов сайтов и специалистов технической поддержки. С его помощью можно редактировать файлы тем и плагинов, изучать конфигурацию сайта, загружать ресурсы и скачивать отдельные каталоги прямо из браузера, без переключения в FTP-клиент или файловый менеджер хостинга.
 
-[**Скачать File Editor 1.38**](https://github.com/antonvyukov/file-editor/releases/download/v1.38/file-editor-1.38.zip) · [Все версии](https://github.com/antonvyukov/file-editor/releases)
+[**Скачать File Editor 1.39**](https://github.com/antonvyukov/file-editor/releases/download/v1.39/file-editor-1.39.zip) · [Все версии](https://github.com/antonvyukov/file-editor/releases)
 
 ## Возможности
 
@@ -101,7 +101,7 @@ File Editor учитывает права пользователя и огран
 
 ## Установка
 
-1. Скачайте [установочный архив file-editor-1.38.zip](https://github.com/antonvyukov/file-editor/releases/download/v1.38/file-editor-1.38.zip).
+1. Скачайте [установочный архив file-editor-1.39.zip](https://github.com/antonvyukov/file-editor/releases/download/v1.39/file-editor-1.39.zip).
 2. В админке WordPress перейдите в раздел «Плагины → Добавить новый → Загрузить плагин».
 3. Выберите архив и нажмите «Установить», затем активируйте плагин.
 4. Откройте пункт **File Editor** в боковом меню WordPress.
