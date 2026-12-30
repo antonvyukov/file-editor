@@ -5,7 +5,7 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: Release tag (e.g. v1.38)
+        description: Release tag (e.g. v1.40)
         required: true
         type: string
 
@@ -29,8 +29,13 @@ jobs:
           grep -qE "^ \* Version: +${VERSION//./\\.}[[:space:]]*$" file-editor.php || { echo "Plugin header must match $VERSION"; exit 1; }
           grep -qF "define( 'FILE_EDITOR_VERSION', '$VERSION' )" file-editor.php || { echo "FILE_EDITOR_VERSION must match $VERSION"; exit 1; }
           grep -qxF "Stable tag: $VERSION" readme.txt || { echo "Stable tag must match $VERSION"; exit 1; }
+          find admin includes -name '*.php' -type f -print0 | xargs -0 -r -n1 php -l
+          php -l file-editor.php
+          php -l uninstall.php
+          node --check assets/js/flmngr-wp-admin.js
+          for test in tests/*-checks.php; do php "$test"; done
           mkdir -p build/file-editor
-          cp -R admin assets includes file-editor.php readme.txt README.md uninstall.php build/file-editor/
+          cp -R admin assets includes languages file-editor.php readme.txt README.md uninstall.php build/file-editor/
           cd build
           zip -qr "../file-editor-$VERSION.zip" file-editor
           unzip -t "../file-editor-$VERSION.zip"

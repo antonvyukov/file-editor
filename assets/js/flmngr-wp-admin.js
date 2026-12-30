@@ -6,10 +6,12 @@
     }
 
     var cfg = FlmngrWPConfig;
+    // Translations come from languages/file-editor-<locale>-<md5>.json via wp_set_script_translations().
     function t(text) {
-        return cfg.locale && cfg.locale.indexOf('ru') === 0 && cfg.translations && cfg.translations[text]
-            ? cfg.translations[text]
-            : text;
+        if (window.wp && wp.i18n && typeof wp.i18n.__ === 'function') {
+            return wp.i18n.__(text, 'file-editor');
+        }
+        return text;
     }
     var defaultStartPath = cfg.defaultPath || '/';
     var currentPath = defaultStartPath;
@@ -1212,6 +1214,10 @@
         updateSaveButton(tab);
         $('#flmngr-replace-input, #flmngr-replace-one, #flmngr-replace-all').prop('hidden', isReadOnlyTab);
         $('#flmngr-editor-status').text(isReadOnlyTab ? t('Read only') : (tab.isDirty ? t('Modified') : ''));
+        $('#flmngr-editor-changes').prop('hidden', isReadOnlyTab);
+        renderLastEdit(tab);
+        renderLockWarning(tab);
+        renderFavoriteButton();
 
         renderTabsBar();
         ensureCodeMirrorReady();
@@ -1220,6 +1226,7 @@
             var cm = cmInstance.codemirror;
             isProgrammaticCmSet = true;
             cm.setOption('mode', tab.mime);
+            applyLinting(tab);
             cm.setOption('readOnly', isReadOnlyTab);
             cm.setValue(tab.content);
             cm.setHistory(tab.history || { done: [], undone: [] });
@@ -1269,6 +1276,7 @@
         }
 
         openEditorTabs.splice(idx, 1);
+        releaseFileLock(path);
         if (activeTabId === path) {
             if (openEditorTabs.length > 0) {
                 var nextTab = openEditorTabs[Math.min(idx, openEditorTabs.length - 1)];
@@ -1286,6 +1294,7 @@
         options = options || {};
         var existing = findEditorTab(path);
         if (existing) {
+            if (!options.restore) addRecentFile(existing.path);
             if (!options.restore) switchTab(existing.path);
             if (options.done) options.done(true);
             return;
@@ -1312,11 +1321,17 @@
                 protectedSys: !!data.protected,
                 content: data.content,
                 savedContent: data.content,
+                baseHash: data.hash || '',
+                lastEdit: data.last_edit || null,
+                lock: data.lock || null,
                 isDirty: false,
                 cursor: { line: 0, ch: 0 },
                 scrollInfo: { left: 0, top: 0 }
             };
             openEditorTabs.push(newTab);
+            if (!options.restore) addRecentFile(newTab.path);
+            // Take the edit lock and learn about other editors without waiting for the next beat.
+            if (window.wp && wp.heartbeat && wp.heartbeat.connectNow) wp.heartbeat.connectNow();
             if (!options.restore) switchTab(newTab.path);
             else saveWorkspaceState();
             if (options.done) options.done(true);
@@ -1326,7 +1341,715 @@
         });
     }
 
-    function saveActiveCodeFile() {
+    // ---------- 1.38: recently changed, favorites/recent, quick open, linting, edit locks ----------
+
+    function parentDir(path) {
+        var p = String(path || '/').replace(/\/+$/, '');
+        var idx = p.lastIndexOf('/');
+        return idx > 0 ? p.slice(0, idx) : '/';
+    }
+
+    function extOfPath(path) {
+        var name = String(path || '').split('/').pop();
+        var dot = name.lastIndexOf('.');
+        return dot > 0 ? name.slice(dot + 1).toLowerCase() : '';
+    }
+
+    var sideListsKey = 'flmngr-lists-' + (cfg.siteSlug || 'site') + '-' + (cfg.currentUser || '');
+
+    function loadSideLists() {
+        try {
+            var data = JSON.parse(window.localStorage.getItem(sideListsKey) || '{}');
+            return {
+                recent: Array.isArray(data.recent) ? data.recent.filter(function(p) { return typeof p === 'string'; }) : [],
+                fav: Array.isArray(data.fav) ? data.fav.filter(function(p) { return typeof p === 'string'; }) : []
+            };
+        } catch (e) {
+            return { recent: [], fav: [] };
+        }
+    }
+
+    function saveSideLists(lists) {
+        try {
+            window.localStorage.setItem(sideListsKey, JSON.stringify(lists));
+        } catch (e) {}
+    }
+
+    function addRecentFile(path) {
+        var lists = loadSideLists();
+        lists.recent = [path].concat(lists.recent.filter(function(p) { return p !== path; })).slice(0, 15);
+        saveSideLists(lists);
+        renderSideLists();
+    }
+
+    function isFavorite(path) {
+        return loadSideLists().fav.indexOf(path) !== -1;
+    }
+
+    function toggleFavorite(path) {
+        var lists = loadSideLists();
+        if (lists.fav.indexOf(path) !== -1) {
+            lists.fav = lists.fav.filter(function(p) { return p !== path; });
+        } else {
+            lists.fav = lists.fav.concat([path]).slice(-50);
+        }
+        saveSideLists(lists);
+        renderSideLists();
+        renderFavoriteButton();
+    }
+
+    function renderFavoriteButton() {
+        var on = activeTabId !== '__files__' && isFavorite(activeTabId);
+        $('#flmngr-editor-fav')
+            .attr('aria-pressed', on ? 'true' : 'false')
+            .attr('title', on ? t('Remove from favorites') : t('Add to favorites'))
+            .find('.dashicons').toggleClass('dashicons-star-filled', on).toggleClass('dashicons-star-empty', !on);
+    }
+
+    function renderSideLists() {
+        var lists = loadSideLists();
+        function fill($box, paths, removable) {
+            $box.empty();
+            if (!paths.length) {
+                $('<div class="flmngr-side-empty"></div>').text(removable ? t('Star a file in the editor to add it here.') : t('Opened files appear here.')).appendTo($box);
+                return;
+            }
+            paths.forEach(function(p) {
+                var $row = $('<div class="flmngr-side-item"></div>');
+                $('<button type="button" class="flmngr-side-open"></button>')
+                    .attr('data-path', p).attr('title', p)
+                    .append($('<span class="flmngr-side-name"></span>').text(p.split('/').pop()))
+                    .append($('<span class="flmngr-side-dir"></span>').text(parentDir(p)))
+                    .appendTo($row);
+                if (removable) {
+                    $('<button type="button" class="flmngr-icon-only flmngr-side-remove"></button>')
+                        .attr('data-path', p).attr('title', t('Remove from favorites')).attr('aria-label', t('Remove from favorites'))
+                        .append('<span class="dashicons dashicons-no-alt"></span>')
+                        .appendTo($row);
+                }
+                $box.append($row);
+            });
+        }
+        fill($('#flmngr-fav-list'), lists.fav, true);
+        fill($('#flmngr-recent-list'), lists.recent, false);
+    }
+
+    // Opens a path from a list: text files in the editor, anything else in its folder.
+    function openPathSmart(path) {
+        var ext = extOfPath(path);
+        if (isEditableTextItem(ext, path.split('/').pop(), false)) {
+            openCodeEditor(path);
+        } else {
+            switchTab('__files__');
+            loadDirectory(parentDir(path));
+        }
+    }
+
+    // --- Recently changed files ---
+
+    function openRecentModal() {
+        $('#flmngr-recent-path').text(currentPath);
+        $('#flmngr-recent-modal').removeAttr('hidden');
+        runRecentSearch();
+    }
+
+    function closeRecentModal() {
+        $('#flmngr-recent-modal').attr('hidden', true);
+    }
+
+    function runRecentSearch() {
+        var days = parseInt($('#flmngr-recent-days').val(), 10) || 7;
+        var path = $('#flmngr-recent-path').text() || currentPath;
+        $('#flmngr-recent-go').prop('disabled', true);
+        $('#flmngr-recent-status').text(t('Searching...'));
+        $('#flmngr-recent-results').empty();
+        $.post(cfg.ajaxUrl, { action: cfg.prefix + '_recent_files', nonce: cfg.nonce, path: path, days: days }).done(function(res) {
+            if (!res.success) {
+                $('#flmngr-recent-status').text(extractAjaxError(null, res, t('Search failed')));
+                return;
+            }
+            var data = res.data;
+            var $box = $('#flmngr-recent-results');
+            var suspicious = 0;
+            data.results.forEach(function(r) {
+                if (r.suspicious) suspicious++;
+                var $row = $('<button type="button" class="flmngr-recent-row"></button>').attr('data-path', r.path);
+                $('<span class="flmngr-recent-date"></span>').text(formatDateTime(r.mtime)).appendTo($row);
+                var $name = $('<span class="flmngr-recent-path"></span>').text(r.path);
+                if (r.suspicious) {
+                    $name.append($('<span class="flmngr-flag flmngr-flag-danger"></span>').text(t('code in uploads')));
+                } else if (r.exec) {
+                    $name.append($('<span class="flmngr-flag"></span>').text(t('code')));
+                }
+                $name.appendTo($row);
+                $('<span class="flmngr-recent-size"></span>').text(formatSize(r.size)).appendTo($row);
+                $box.append($row);
+            });
+            var status = t('Changed files: ') + data.total + (data.total > data.results.length ? ' (' + t('newest shown: ') + data.results.length + ')' : '') +
+                ', ' + t('files checked: ') + data.scanned + '.';
+            if (suspicious) status += ' ' + t('Executable files in uploads are a common sign of a hacked site — check them first.');
+            if (data.stopped === 'files') status += ' ' + t('The file limit was reached; search in a smaller folder.');
+            if (data.stopped === 'time') status += ' ' + t('The time limit was reached; search in a smaller folder.');
+            if (data.stopped === 'results') status += ' ' + t('Too many changed files; choose a shorter period or a smaller folder.');
+            if (!data.total) status = t('No files were changed in this period.') + ' ' + t('files checked: ') + data.scanned + '.';
+            $('#flmngr-recent-status').text(status);
+        }).fail(function(xhr) {
+            $('#flmngr-recent-status').text(extractAjaxError(xhr, null, t('Search failed')));
+        }).always(function() {
+            $('#flmngr-recent-go').prop('disabled', false);
+        });
+    }
+
+    // --- Quick open (Ctrl+P) ---
+
+    var quickIndex = null;
+    var quickIndexTime = 0;
+    var quickSelected = 0;
+    var quickItems = [];
+
+    function openQuickOpen() {
+        $('#flmngr-quick-modal').removeAttr('hidden');
+        $('#flmngr-quick-input').val('');
+        renderQuickResults();
+        setTimeout(function() { $('#flmngr-quick-input').trigger('focus'); }, 20);
+        if (!quickIndex || Date.now() - quickIndexTime > 120000) {
+            $('#flmngr-quick-status').text(t('Loading the file list...'));
+            $.post(cfg.ajaxUrl, { action: cfg.prefix + '_file_index', nonce: cfg.nonce }).done(function(res) {
+                if (!res.success) {
+                    $('#flmngr-quick-status').text(extractAjaxError(null, res, t('Could not load the file list')));
+                    return;
+                }
+                quickIndex = res.data.paths;
+                quickIndexTime = Date.now();
+                $('#flmngr-quick-status').text(res.data.stopped ? t('Only part of the files is listed: the site is too large.') : '');
+                renderQuickResults();
+            }).fail(function(xhr) {
+                $('#flmngr-quick-status').text(extractAjaxError(xhr, null, t('Could not load the file list')));
+            });
+        }
+    }
+
+    function closeQuickOpen() {
+        $('#flmngr-quick-modal').attr('hidden', true);
+    }
+
+    function quickSearch(query) {
+        var q = String(query || '').toLowerCase().trim();
+        if (!q) {
+            var lists = loadSideLists();
+            var seen = {};
+            return lists.fav.concat(lists.recent).filter(function(p) {
+                if (seen[p]) return false;
+                seen[p] = true;
+                return true;
+            }).slice(0, 50);
+        }
+        if (!quickIndex) return [];
+        var parts = q.split(/\s+/);
+        var scored = [];
+        for (var i = 0; i < quickIndex.length; i++) {
+            var path = quickIndex[i];
+            var lower = path.toLowerCase();
+            var ok = true;
+            for (var k = 0; k < parts.length; k++) {
+                if (lower.indexOf(parts[k]) === -1) { ok = false; break; }
+            }
+            if (!ok) continue;
+            var base = lower.slice(lower.lastIndexOf('/') + 1);
+            var score = base === parts[0] ? 4 : (base.indexOf(parts[0]) === 0 ? 3 : (base.indexOf(parts[0]) !== -1 ? 2 : 1));
+            scored.push({ p: path, s: score });
+        }
+        scored.sort(function(a, b) { return b.s - a.s || a.p.length - b.p.length || (a.p < b.p ? -1 : 1); });
+        return scored.slice(0, 50).map(function(x) { return x.p; });
+    }
+
+    function renderQuickResults() {
+        var query = String($('#flmngr-quick-input').val() || '');
+        quickItems = quickSearch(query);
+        quickSelected = 0;
+        var $box = $('#flmngr-quick-results').empty();
+        if (!quickItems.length) {
+            $('<div class="flmngr-side-empty"></div>').text(query ? (quickIndex ? t('Nothing found.') : t('Loading the file list...')) : t('Type part of a file name or path.')).appendTo($box);
+            return;
+        }
+        quickItems.forEach(function(p, idx) {
+            $('<button type="button" class="flmngr-quick-item"></button>')
+                .toggleClass('is-selected', idx === 0)
+                .attr('data-idx', idx)
+                .append($('<span class="flmngr-side-name"></span>').text(p.split('/').pop()))
+                .append($('<span class="flmngr-side-dir"></span>').text(parentDir(p)))
+                .appendTo($box);
+        });
+    }
+
+    function moveQuickSelection(delta) {
+        if (!quickItems.length) return;
+        quickSelected = (quickSelected + delta + quickItems.length) % quickItems.length;
+        var $items = $('#flmngr-quick-results .flmngr-quick-item').removeClass('is-selected');
+        var el = $items.eq(quickSelected).addClass('is-selected').get(0);
+        if (el && el.scrollIntoView) el.scrollIntoView({ block: 'nearest' });
+    }
+
+    function openQuickSelection(idx) {
+        var path = quickItems[typeof idx === 'number' ? idx : quickSelected];
+        if (!path) return;
+        closeQuickOpen();
+        openPathSmart(path);
+    }
+
+    // --- Linting with the linters bundled with WordPress (JSHint, CSSLint, JSONLint, HTMLHint) ---
+
+    function lintOptionFor(tab) {
+        var ext = tab.ext || extOfPath(tab.path);
+        var cmCfg = cfg.codeMirror || {};
+        if (tab.mime === 'text/javascript' && (ext === 'js' || ext === 'mjs') && window.JSHINT) {
+            return { options: $.extend({ esversion: 11 }, cmCfg.jshint || {}) };
+        }
+        if (tab.mime === 'text/css' && window.CSSLint) {
+            return { options: $.extend({}, cmCfg.csslint || {}) };
+        }
+        if (tab.mime === 'application/json' && window.jsonlint) {
+            return true;
+        }
+        if (tab.mime === 'text/html' && window.HTMLHint) {
+            var rules = $.extend({}, cmCfg.htmlhint || {});
+            delete rules.kses; // Needs a custom rule only loaded on post screens.
+            return { options: rules };
+        }
+        return false;
+    }
+
+    function applyLinting(tab) {
+        if (!cmInstance || !cmInstance.codemirror) return;
+        var cm = cmInstance.codemirror;
+        var lint = tab ? lintOptionFor(tab) : false;
+        var gutters = (cm.getOption('gutters') || []).filter(function(g) { return g !== 'CodeMirror-lint-markers'; });
+        if (lint) gutters.push('CodeMirror-lint-markers');
+        cm.setOption('lint', false); // Clear markers of the previous file first.
+        cm.setOption('gutters', gutters);
+        if (lint) cm.setOption('lint', lint);
+    }
+
+    // --- "Someone else is editing this file" (Heartbeat) ---
+
+    function renderLockWarning(tab) {
+        var $el = $('#flmngr-editor-lock');
+        if (!tab || !tab.lock || !tab.lock.user) {
+            $el.prop('hidden', true).text('');
+            return;
+        }
+        var text = tab.lock.user + ' ' + t('is editing this file now') + ' (' + t('since') + ' ' + formatDateTime(tab.lock.since) + '). ' + t('Your changes may conflict.');
+        $el.text(text).attr('title', text).prop('hidden', false);
+    }
+
+    function releaseFileLock(path) {
+        if (!path || path === '__files__') return;
+        $.post(cfg.ajaxUrl, { action: cfg.prefix + '_lock_release', nonce: cfg.nonce, path: path });
+    }
+
+    // ---------- 1.37: diff, history, last edit, search in files ----------
+
+    function formatDateTime(iso) {
+        if (!iso) return '';
+        var d = new Date(iso);
+        if (isNaN(d.getTime())) return String(iso);
+        try {
+            return d.toLocaleString(cfg.locale ? String(cfg.locale).replace('_', '-') : undefined);
+        } catch (e) {
+            return d.toLocaleString();
+        }
+    }
+
+    // Line diff: common prefix/suffix + LCS on the rest (falls back to "replace all" when too big).
+    function diffLines(oldText, newText) {
+        var A = String(oldText).split('\n');
+        var B = String(newText).split('\n');
+        var ops = [];
+        var pre = 0;
+        while (pre < A.length && pre < B.length && A[pre] === B[pre]) pre++;
+        var suf = 0;
+        while (suf < A.length - pre && suf < B.length - pre && A[A.length - 1 - suf] === B[B.length - 1 - suf]) suf++;
+
+        var i, j;
+        for (i = 0; i < pre; i++) ops.push({ t: ' ', a: i + 1, b: i + 1, text: A[i] });
+
+        var a2 = A.slice(pre, A.length - suf);
+        var b2 = B.slice(pre, B.length - suf);
+        var n = a2.length, m = b2.length;
+
+        if (n * m > 4000000) {
+            for (i = 0; i < n; i++) ops.push({ t: '-', a: pre + i + 1, text: a2[i] });
+            for (j = 0; j < m; j++) ops.push({ t: '+', b: pre + j + 1, text: b2[j] });
+        } else {
+            var w = m + 1;
+            var L = new Uint32Array((n + 1) * w);
+            for (i = n - 1; i >= 0; i--) {
+                for (j = m - 1; j >= 0; j--) {
+                    L[i * w + j] = a2[i] === b2[j] ? L[(i + 1) * w + j + 1] + 1 : Math.max(L[(i + 1) * w + j], L[i * w + j + 1]);
+                }
+            }
+            i = 0; j = 0;
+            while (i < n || j < m) {
+                if (i < n && j < m && a2[i] === b2[j]) {
+                    ops.push({ t: ' ', a: pre + i + 1, b: pre + j + 1, text: a2[i] }); i++; j++;
+                } else if (j < m && (i >= n || L[i * w + j + 1] > L[(i + 1) * w + j])) {
+                    ops.push({ t: '+', b: pre + j + 1, text: b2[j] }); j++;
+                } else {
+                    ops.push({ t: '-', a: pre + i + 1, text: a2[i] }); i++;
+                }
+            }
+        }
+
+        for (i = 0; i < suf; i++) {
+            ops.push({ t: ' ', a: A.length - suf + i + 1, b: B.length - suf + i + 1, text: A[A.length - suf + i] });
+        }
+        return ops;
+    }
+
+    function renderDiffHtml(ops, context) {
+        context = typeof context === 'number' ? context : 3;
+        var show = new Array(ops.length);
+        var adds = 0, dels = 0, k, d;
+        for (k = 0; k < ops.length; k++) {
+            if (ops[k].t === ' ') continue;
+            if (ops[k].t === '+') adds++; else dels++;
+            for (d = Math.max(0, k - context); d <= Math.min(ops.length - 1, k + context); d++) show[d] = true;
+        }
+        if (!adds && !dels) {
+            return { html: '<div class="flmngr-diff-empty">' + escapeHtml(t('No differences.')) + '</div>', adds: 0, dels: 0 };
+        }
+        var rows = [];
+        var hidden = 0;
+        function flushHidden() {
+            if (hidden > 0) {
+                rows.push('<tr class="is-skip"><td colspan="4">⋯ ' + escapeHtml(t('unchanged lines: ')) + hidden + '</td></tr>');
+                hidden = 0;
+            }
+        }
+        for (k = 0; k < ops.length; k++) {
+            var op = ops[k];
+            if (!show[k]) { hidden++; continue; }
+            flushHidden();
+            var cls = op.t === '+' ? 'is-add' : (op.t === '-' ? 'is-del' : '');
+            rows.push('<tr class="' + cls + '"><td class="flmngr-diff-no">' + (op.a || '') + '</td><td class="flmngr-diff-no">' + (op.b || '') +
+                '</td><td class="flmngr-diff-sign">' + (op.t === ' ' ? '' : op.t) + '</td><td>' + escapeHtml(op.text) + '</td></tr>');
+        }
+        flushHidden();
+        return { html: '<table class="flmngr-diff-table"><tbody>' + rows.join('') + '</tbody></table>', adds: adds, dels: dels };
+    }
+
+    var diffModalActions = [];
+
+    /**
+     * opts: title, desc, leftLabel, rightLabel, left, right (strings, or right === null for no diff),
+     *       buttons: [{ label, primary, danger, action }] (each closes the dialog first).
+     */
+    function openDiffModal(opts) {
+        $('#flmngr-diff-title').text(opts.title || t('Changes'));
+        $('#flmngr-diff-desc').text(opts.desc || '').prop('hidden', !opts.desc);
+        $('#flmngr-diff-left-label').text(opts.leftLabel || '');
+        $('#flmngr-diff-right-label').text(opts.rightLabel || '');
+        if (typeof opts.left === 'string' && typeof opts.right === 'string') {
+            var res = renderDiffHtml(diffLines(opts.left, opts.right), 3);
+            $('#flmngr-diff-view').html(res.html).prop('hidden', false);
+            $('#flmngr-diff-stats').text('+' + res.adds + ' / −' + res.dels);
+            $('.flmngr-diff-legend').prop('hidden', false);
+        } else {
+            $('#flmngr-diff-view').empty().prop('hidden', true);
+            $('.flmngr-diff-legend').prop('hidden', true);
+        }
+        diffModalActions = opts.buttons && opts.buttons.length ? opts.buttons : [{ label: t('Close'), primary: true }];
+        var $foot = $('#flmngr-diff-actions').empty();
+        diffModalActions.forEach(function(btn, idx) {
+            $('<button type="button" class="button"></button>')
+                .toggleClass('button-primary', !!btn.primary)
+                .toggleClass('flmngr-btn-danger', !!btn.danger)
+                .attr('data-idx', idx)
+                .text(btn.label)
+                .appendTo($foot);
+        });
+        $('#flmngr-diff-modal').removeAttr('hidden');
+        $foot.find('.button-primary').first().trigger('focus');
+    }
+
+    function closeDiffModal() {
+        $('#flmngr-diff-modal').attr('hidden', true);
+        $('#flmngr-diff-view').empty();
+        diffModalActions = [];
+    }
+
+    // Replaces the content of a tab; for the active tab through CodeMirror, so it can be undone.
+    function setTabContent(tab, content) {
+        if (activeTabId === tab.path && cmInstance && cmInstance.codemirror) {
+            cmInstance.codemirror.setValue(content); // The change handler updates tab.content / isDirty.
+            return;
+        }
+        tab.content = content;
+        tab.isDirty = tab.content !== tab.savedContent;
+        renderTabsBar();
+    }
+
+    function currentTabContent(tab) {
+        if (activeTabId === tab.path && cmInstance && cmInstance.codemirror) {
+            return cmInstance.codemirror.getValue();
+        }
+        return tab.content;
+    }
+
+    function needsSavePreview(tab) {
+        var mode = cfg.diffBeforeSave || 'protected';
+        return mode === 'all' || (mode === 'protected' && !!tab.protectedSys);
+    }
+
+    function renderLastEdit(tab) {
+        var $el = $('#flmngr-editor-lastedit');
+        if (!tab || !tab.lastEdit || !tab.lastEdit.ts) {
+            $el.prop('hidden', true).text('');
+            return;
+        }
+        var text = t('Last change: ') + (tab.lastEdit.user || '?') + ', ' + formatDateTime(tab.lastEdit.ts);
+        $el.text(text).attr('title', text).prop('hidden', false);
+    }
+
+    function showUnsavedChanges() {
+        var tab = findEditorTab(activeTabId);
+        if (!tab) return;
+        var content = currentTabContent(tab);
+        var buttons = [{ label: t('Close') }];
+        if (content !== tab.savedContent && tab.writable && !tab.readOnly) {
+            buttons.push({ label: t('Discard changes'), danger: true, action: function() { setTabContent(tab, tab.savedContent); } });
+            buttons.push({ label: t('Save'), primary: true, action: function() { saveActiveCodeFile(false, true); } });
+        }
+        openDiffModal({
+            title: t('Unsaved changes') + ': ' + tab.name,
+            leftLabel: t('Saved version'),
+            rightLabel: t('In the editor'),
+            left: tab.savedContent,
+            right: content,
+            buttons: buttons
+        });
+    }
+
+    function showSaveConflict(tab, data) {
+        var hasServer = typeof data.server_content === 'string';
+        openDiffModal({
+            title: t('The file was changed on the server'),
+            desc: t('The file was changed on the server after you opened it (FTP, deploy, another tab or user).') + ' ' +
+                (hasServer ? t('Below: what changed on the server since you opened the file.') : t('The file is too large to show the changes.')),
+            leftLabel: t('When you opened it'),
+            rightLabel: t('On the server now'),
+            left: tab.savedContent,
+            right: hasServer ? data.server_content : null,
+            buttons: [
+                { label: t('Cancel') },
+                hasServer ? {
+                    label: t('Load the server version'),
+                    action: function() {
+                        // Your text stays in the undo history (Ctrl+Z).
+                        tab.savedContent = data.server_content;
+                        tab.baseHash = data.server_hash || '';
+                        setTabContent(tab, data.server_content);
+                        updateSaveButton(tab);
+                        showNotice(t('The server version was loaded. Press Ctrl+Z to get your text back.'), 'info');
+                    }
+                } : null,
+                { label: t('Overwrite with my version'), danger: true, action: function() { saveActiveCodeFile(true, true); } }
+            ].filter(Boolean)
+        });
+    }
+
+    var historyTabPath = null;
+
+    function historyActionLabel(action) {
+        var labels = {
+            edit_save: 'Edited', edit_rollback: 'Rolled back after a PHP error', upload: 'Uploaded',
+            create_file: 'Created', rename: 'Renamed', duplicate: 'Duplicated', download: 'Downloaded', delete: 'Deleted'
+        };
+        if (labels[action]) return t(labels[action]);
+        if (String(action).indexOf('blocked_') === 0) return t('Blocked');
+        return action;
+    }
+
+    function openHistoryModal() {
+        var tab = findEditorTab(activeTabId);
+        if (!tab) return;
+        historyTabPath = tab.path;
+        $('#flmngr-history-title').text(t('File history') + ': ' + tab.path);
+        $('#flmngr-history-backups, #flmngr-history-entries').html('<div class="flmngr-history-empty">' + escapeHtml(t('Loading...')) + '</div>');
+        $('#flmngr-history-modal').removeAttr('hidden');
+        $.post(cfg.ajaxUrl, { action: cfg.prefix + '_history_list', nonce: cfg.nonce, path: tab.path }).done(function(res) {
+            if (!res.success) {
+                $('#flmngr-history-backups, #flmngr-history-entries').empty();
+                showNotice(extractAjaxError(null, res, t('Could not load the history')), 'error');
+                return;
+            }
+            var data = res.data;
+            var $b = $('#flmngr-history-backups').empty();
+            if (!data.backups.length) {
+                $b.append($('<div class="flmngr-history-empty"></div>').text(t('No backups yet. A backup is created before each save if backups are enabled in the settings.')));
+            }
+            data.backups.forEach(function(bk) {
+                var $row = $('<div class="flmngr-history-row"></div>');
+                $('<div class="flmngr-history-main"></div>')
+                    .append($('<div></div>').text(formatDateTime(bk.time)))
+                    .append($('<div class="flmngr-history-meta"></div>').text(formatSize(bk.size)))
+                    .appendTo($row);
+                $('<button type="button" class="button flmngr-history-view"></button>')
+                    .attr('data-id', bk.id).attr('data-time', bk.time)
+                    .text(t('Compare and restore'))
+                    .appendTo($row);
+                $b.append($row);
+            });
+            var $e = $('#flmngr-history-entries').empty();
+            if (!data.entries.length) {
+                $e.append($('<div class="flmngr-history-empty"></div>').text(t('No actions recorded for this file.')));
+            }
+            data.entries.forEach(function(en) {
+                $('<div class="flmngr-history-row"></div>')
+                    .append($('<div class="flmngr-history-main"></div>')
+                        .append($('<div></div>').text(historyActionLabel(en.action) + ' — ' + (en.user || '?')))
+                        .append($('<div class="flmngr-history-meta"></div>').text(formatDateTime(en.ts) + (en.details ? ' · ' + en.details : ''))))
+                    .appendTo($e);
+            });
+        }).fail(function(xhr) {
+            $('#flmngr-history-backups, #flmngr-history-entries').empty();
+            showNotice(extractAjaxError(xhr, null, t('Could not load the history')), 'error');
+        });
+    }
+
+    function closeHistoryModal() {
+        $('#flmngr-history-modal').attr('hidden', true);
+        historyTabPath = null;
+    }
+
+    function compareBackup(id, time) {
+        var tab = findEditorTab(historyTabPath);
+        if (!tab) return;
+        $.post(cfg.ajaxUrl, { action: cfg.prefix + '_backup_read', nonce: cfg.nonce, path: tab.path, id: id }).done(function(res) {
+            if (!res.success) {
+                showNotice(extractAjaxError(null, res, t('Could not read the backup')), 'error');
+                return;
+            }
+            var backup = res.data.content;
+            var canRestore = tab.writable && !tab.readOnly;
+            openDiffModal({
+                title: t('Backup from ') + formatDateTime(time),
+                desc: canRestore ? t('Restoring saves this version as the current file (the current version is backed up first).') : t('The file is read-only.'),
+                leftLabel: t('Backup'),
+                rightLabel: t('In the editor now'),
+                left: backup,
+                right: currentTabContent(tab),
+                buttons: [
+                    { label: t('Close') },
+                    canRestore ? {
+                        label: t('Restore this version'),
+                        primary: true,
+                        action: function() {
+                            closeHistoryModal();
+                            if (activeTabId !== tab.path) switchTab(tab.path);
+                            setTabContent(tab, backup);
+                            saveActiveCodeFile(false, true);
+                        }
+                    } : null
+                ].filter(Boolean)
+            });
+        }).fail(function(xhr) {
+            showNotice(extractAjaxError(xhr, null, t('Could not read the backup')), 'error');
+        });
+    }
+
+    function highlightMatches(text, query, matchCase) {
+        if (!query) return escapeHtml(text);
+        var hay = matchCase ? text : text.toLowerCase();
+        var needle = matchCase ? query : query.toLowerCase();
+        var out = '', pos = 0, idx;
+        while (needle && (idx = hay.indexOf(needle, pos)) !== -1) {
+            out += escapeHtml(text.slice(pos, idx)) + '<mark>' + escapeHtml(text.slice(idx, idx + needle.length)) + '</mark>';
+            pos = idx + needle.length;
+        }
+        return out + escapeHtml(text.slice(pos));
+    }
+
+    function openContentSearch() {
+        $('#flmngr-csearch-path').text(currentPath);
+        $('#flmngr-csearch-modal').removeAttr('hidden');
+        setTimeout(function() { $('#flmngr-csearch-input').trigger('focus').trigger('select'); }, 20);
+    }
+
+    function closeContentSearch() {
+        $('#flmngr-csearch-modal').attr('hidden', true);
+    }
+
+    function runContentSearch() {
+        var query = String($('#flmngr-csearch-input').val() || '');
+        var matchCase = $('#flmngr-csearch-case').is(':checked');
+        var searchPath = $('#flmngr-csearch-path').text() || currentPath;
+        if (query.length < 2) {
+            $('#flmngr-csearch-status').text(t('Enter from 2 to 200 characters to search.'));
+            return;
+        }
+        $('#flmngr-csearch-go').prop('disabled', true);
+        $('#flmngr-csearch-status').text(t('Searching...'));
+        $('#flmngr-csearch-results').empty();
+        $.post(cfg.ajaxUrl, { action: cfg.prefix + '_search_content', nonce: cfg.nonce, path: searchPath, query: query, 'case': matchCase ? 1 : 0 }).done(function(res) {
+            if (!res.success) {
+                $('#flmngr-csearch-status').text(extractAjaxError(null, res, t('Search failed')));
+                return;
+            }
+            var data = res.data;
+            var files = {};
+            var order = [];
+            data.results.forEach(function(r) {
+                if (!files[r.path]) { files[r.path] = []; order.push(r.path); }
+                files[r.path].push(r);
+            });
+            var $box = $('#flmngr-csearch-results');
+            order.forEach(function(p) {
+                $('<div class="flmngr-csearch-file"></div>').text(p + ' (' + files[p].length + ')').appendTo($box);
+                files[p].forEach(function(r) {
+                    $('<button type="button" class="flmngr-csearch-hit"></button>')
+                        .attr('data-path', r.path).attr('data-line', r.line)
+                        .append($('<span class="flmngr-csearch-line"></span>').text(r.line))
+                        .append($('<span class="flmngr-csearch-text"></span>').html(highlightMatches(r.preview, query, matchCase)))
+                        .appendTo($box);
+                });
+            });
+            var status = t('Matches: ') + data.results.length + ', ' + t('files: ') + order.length + ', ' + t('files checked: ') + data.scanned + '.';
+            if (data.stopped === 'results') status += ' ' + t('Only the first matches are shown; refine the search.');
+            if (data.stopped === 'files') status += ' ' + t('The file limit was reached; search in a smaller folder.');
+            if (data.stopped === 'time') status += ' ' + t('The time limit was reached; search in a smaller folder.');
+            $('#flmngr-csearch-status').text(status);
+        }).fail(function(xhr) {
+            $('#flmngr-csearch-status').text(extractAjaxError(xhr, null, t('Search failed')));
+        }).always(function() {
+            $('#flmngr-csearch-go').prop('disabled', false);
+        });
+    }
+
+    function openSearchHit(path, line, query, matchCase) {
+        closeContentSearch();
+        openCodeEditor(path, {
+            done: function(ok) {
+                if (!ok) return;
+                setTimeout(function() {
+                    if (!cmInstance || !cmInstance.codemirror || activeTabId !== path) return;
+                    var cm = cmInstance.codemirror;
+                    var ln = Math.max(0, Math.min(cm.lineCount() - 1, line - 1));
+                    var text = cm.getLine(ln) || '';
+                    var idx = matchCase ? text.indexOf(query) : text.toLowerCase().indexOf(query.toLowerCase());
+                    if (idx >= 0) cm.setSelection({ line: ln, ch: idx }, { line: ln, ch: idx + query.length });
+                    else cm.setCursor({ line: ln, ch: 0 });
+                    cm.scrollIntoView({ line: ln, ch: 0 }, 150);
+                    cm.focus();
+                }, 80);
+            }
+        });
+    }
+
+    function saveActiveCodeFile(force, skipPreview) {
+        // Called from click/keyboard handlers with an event object: only a literal true forces.
+        force = force === true;
+        skipPreview = skipPreview === true;
         if (activeTabId === '__files__') return;
         var tab = findEditorTab(activeTabId);
         if (!tab) return;
@@ -1337,6 +2060,22 @@
         if (tab.saving) return;
         var content = cmInstance && cmInstance.codemirror ? cmInstance.codemirror.getValue() : $('#flmngr-code-textarea').val();
         tab.content = content;
+        // Show the changes first when the settings ask for it (system files by default).
+        if (!force && !skipPreview && needsSavePreview(tab) && content !== tab.savedContent) {
+            openDiffModal({
+                title: t('Save changes?') + ' ' + tab.name,
+                desc: tab.protectedSys ? t('This is a WordPress system file. Check the changes before saving.') : '',
+                leftLabel: t('Saved version'),
+                rightLabel: t('Will be saved'),
+                left: tab.savedContent,
+                right: content,
+                buttons: [
+                    { label: t('Cancel') },
+                    { label: t('Save'), primary: true, action: function() { saveActiveCodeFile(false, true); } }
+                ]
+            });
+            return;
+        }
         tab.saving = true;
         updateSaveButton(tab);
         $('#flmngr-editor-status').text(t('Saving...'));
@@ -1344,10 +2083,15 @@
             action: cfg.prefix + '_editor_save',
             nonce: cfg.nonce,
             path: tab.path,
-            content: content
+            content: content,
+            base_hash: tab.baseHash || '',
+            force: force ? 1 : 0
         }).done(function(res) {
             if (res.success) {
                 tab.savedContent = content;
+                if (res.data.hash) tab.baseHash = res.data.hash;
+                tab.lastEdit = { ts: new Date().toISOString(), user: cfg.currentUser || '', action: 'edit_save' };
+                if (activeTabId === tab.path) renderLastEdit(tab);
                 tab.saving = false;
                 tab.isDirty = tab.content !== tab.savedContent;
                 renderTabsBar();
@@ -1355,6 +2099,10 @@
                     updateSaveButton(tab);
                 }
                 var note = t('Saved (') + res.data.bytes + ' ' + t('B') + (res.data.backup ? t(', backup created') : '') + ')';
+                if (res.data.healthcheck === 'unverified') {
+                    note += ' · ' + t('health check not completed');
+                    showNotice(t('The file was saved, but the site health check could not be completed, so a PHP error would not have been rolled back automatically. Check the site manually.') + (res.data.healthcheck_detail ? ' (' + res.data.healthcheck_detail + ')' : ''), 'error');
+                }
                 if (activeTabId === tab.path) {
                     $('#flmngr-editor-status').text(tab.isDirty ? t('Modified') : note);
                 }
@@ -1370,6 +2118,15 @@
             }
         }).fail(function(xhr) {
             tab.saving = false;
+            var isConflict = xhr && xhr.status === 409 && xhr.responseJSON && xhr.responseJSON.data && xhr.responseJSON.data.conflict;
+            if (isConflict) {
+                updateSaveButton(tab);
+                if (activeTabId === tab.path) {
+                    $('#flmngr-editor-status').text(t('Modified'));
+                    showSaveConflict(tab, xhr.responseJSON.data);
+                    return;
+                }
+            }
             var msg = extractAjaxError(xhr, null, t('Could not save the file'));
             if (activeTabId === tab.path) {
                 updateSaveButton(tab);
@@ -2062,12 +2819,124 @@
         });
         $('#flmngr-archive-close').off('click').on('click', closeArchiveModal);
 
+        // ---------- 1.38: recently changed, favorites/recent, quick open, edit locks ----------
+        renderSideLists();
+        $('#flmngr-fav-list, #flmngr-recent-list').on('click', '.flmngr-side-open', function() {
+            openPathSmart($(this).attr('data-path'));
+        });
+        $('#flmngr-fav-list').on('click', '.flmngr-side-remove', function() {
+            toggleFavorite($(this).attr('data-path'));
+        });
+        $('#flmngr-recent-clear').on('click', function() {
+            var lists = loadSideLists();
+            lists.recent = [];
+            saveSideLists(lists);
+            renderSideLists();
+        });
+        $('#flmngr-editor-fav').on('click', function() {
+            if (activeTabId !== '__files__') toggleFavorite(activeTabId);
+        });
+
+        $('#flmngr-recent-open').on('click', openRecentModal);
+        $('#flmngr-recent-close').on('click', closeRecentModal);
+        $('#flmngr-recent-form').on('submit', function(e) {
+            e.preventDefault();
+            runRecentSearch();
+        });
+        $('#flmngr-recent-results').on('click', '.flmngr-recent-row', function() {
+            var path = $(this).attr('data-path');
+            closeRecentModal();
+            openPathSmart(path);
+        });
+
+        $('#flmngr-quick-input').on('input', renderQuickResults).on('keydown', function(e) {
+            if (e.key === 'ArrowDown') { e.preventDefault(); moveQuickSelection(1); }
+            else if (e.key === 'ArrowUp') { e.preventDefault(); moveQuickSelection(-1); }
+            else if (e.key === 'Enter') { e.preventDefault(); openQuickSelection(); }
+        });
+        $('#flmngr-quick-results').on('click', '.flmngr-quick-item', function() {
+            openQuickSelection(parseInt($(this).attr('data-idx'), 10));
+        });
+        $('#flmngr-quick-close').on('click', closeQuickOpen);
+        $('#flmngr-quick-open-btn').on('click', openQuickOpen);
+        $('#flmngr-recent-modal, #flmngr-quick-modal').on('mousedown', function(e) {
+            if (e.target !== this) return;
+            if (this.id === 'flmngr-recent-modal') closeRecentModal();
+            else closeQuickOpen();
+        });
+
+        // Edit locks through the Heartbeat API.
+        if (window.wp && wp.heartbeat) {
+            wp.heartbeat.interval(15);
+        }
+        $(document).on('heartbeat-send', function(e, data) {
+            var open = openEditorTabs.map(function(tab) { return tab.path; });
+            if (!open.length) return;
+            data.file_editor_lock = { active: activeTabId !== '__files__' ? activeTabId : '', open: open };
+        });
+        $(document).on('heartbeat-tick', function(e, data) {
+            var locks = data && data.file_editor_lock && data.file_editor_lock.locks ? data.file_editor_lock.locks : null;
+            if (!locks) return;
+            openEditorTabs.forEach(function(tab) {
+                tab.lock = locks[tab.path] || null;
+            });
+            if (activeTabId !== '__files__') renderLockWarning(findEditorTab(activeTabId));
+        });
+
+        // ---------- 1.37: diff, history, search in files ----------
+        $('#flmngr-diff-actions').on('click', 'button', function() {
+            var btn = diffModalActions[parseInt($(this).attr('data-idx'), 10)];
+            closeDiffModal();
+            if (btn && typeof btn.action === 'function') btn.action();
+        });
+        $('#flmngr-diff-close').on('click', closeDiffModal);
+        $('#flmngr-editor-changes').on('click', showUnsavedChanges);
+        $('#flmngr-editor-history').on('click', openHistoryModal);
+        $('#flmngr-history-close').on('click', closeHistoryModal);
+        $('#flmngr-history-backups').on('click', '.flmngr-history-view', function() {
+            compareBackup($(this).attr('data-id'), $(this).attr('data-time'));
+        });
+        $('#flmngr-content-search-open').on('click', openContentSearch);
+        $('#flmngr-csearch-close').on('click', closeContentSearch);
+        $('#flmngr-csearch-form').on('submit', function(e) {
+            e.preventDefault();
+            runContentSearch();
+        });
+        $('#flmngr-csearch-results').on('click', '.flmngr-csearch-hit', function() {
+            openSearchHit($(this).attr('data-path'), parseInt($(this).attr('data-line'), 10) || 1,
+                String($('#flmngr-csearch-input').val() || ''), $('#flmngr-csearch-case').is(':checked'));
+        });
+        $('#flmngr-diff-modal, #flmngr-history-modal, #flmngr-csearch-modal').on('mousedown', function(e) {
+            if (e.target !== this) return;
+            if (this.id === 'flmngr-diff-modal') closeDiffModal();
+            else if (this.id === 'flmngr-history-modal') closeHistoryModal();
+            else closeContentSearch();
+        });
+
+        // Ask before leaving the page with unsaved edits.
+        window.addEventListener('beforeunload', function(e) {
+            var dirty = openEditorTabs.some(function(tab) {
+                return tab.isDirty || currentTabContent(tab) !== tab.savedContent;
+            });
+            if (!dirty) return undefined;
+            e.preventDefault();
+            e.returnValue = '';
+            return '';
+        });
+
         document.addEventListener('keydown', function(e) {
             var key = (e.key || '').toLowerCase();
             if ((e.ctrlKey || e.metaKey) && (key === 's' || e.code === 'KeyS' || e.keyCode === 83) && activeTabId !== '__files__') {
                 e.preventDefault();
                 e.stopImmediatePropagation();
                 saveActiveCodeFile();
+                return;
+            }
+            if ((e.ctrlKey || e.metaKey) && !e.shiftKey && !e.altKey && (key === 'p' || e.code === 'KeyP')) {
+                // Quick open instead of the browser's print dialog.
+                e.preventDefault();
+                e.stopImmediatePropagation();
+                openQuickOpen();
                 return;
             }
             if ((e.ctrlKey || e.metaKey) && (key === 'f' || key === 'h')) {
@@ -2099,6 +2968,36 @@
             }
             if (e.key !== 'Escape') return;
             hideRowMenu();
+            if (!$('#flmngr-diff-modal').is('[hidden]')) {
+                e.preventDefault();
+                e.stopPropagation();
+                closeDiffModal();
+                return;
+            }
+            if (!$('#flmngr-history-modal').is('[hidden]')) {
+                e.preventDefault();
+                e.stopPropagation();
+                closeHistoryModal();
+                return;
+            }
+            if (!$('#flmngr-csearch-modal').is('[hidden]')) {
+                e.preventDefault();
+                e.stopPropagation();
+                closeContentSearch();
+                return;
+            }
+            if (!$('#flmngr-recent-modal').is('[hidden]')) {
+                e.preventDefault();
+                e.stopPropagation();
+                closeRecentModal();
+                return;
+            }
+            if (!$('#flmngr-quick-modal').is('[hidden]')) {
+                e.preventDefault();
+                e.stopPropagation();
+                closeQuickOpen();
+                return;
+            }
             if (!$('#flmngr-prompt-modal').is('[hidden]')) {
                 e.preventDefault();
                 closePromptModal();

@@ -2,8 +2,8 @@
 /**
  * Plugin Name:       File Editor
  * Plugin URI:        https://wordpress.org/
- * Description:       Файловый менеджер WordPress с деревом каталогов, многовкладочным редактором кода, ZIP-архивами и просмотром медиафайлов.
- * Version:           1.39
+ * Description:       Файловый менеджер WordPress с редактором кода, историей версий, поиском по файлам, защитой от конфликтов и ZIP-архивами.
+ * Version:           1.40
  * Requires at least: 6.0
  * Requires PHP:      7.4
  * Author:            Web-Steps - клуб веб-разработчиков на WordPress
@@ -11,13 +11,14 @@
  * License:           GPLv2 or later
  * License URI:       https://www.gnu.org/licenses/gpl-2.0.html
  * Text Domain:       file-editor
+ * Domain Path:       /languages
  * Update URI:        https://github.com/antonvyukov/file-editor
  */
 
 defined( 'ABSPATH' ) || exit;
 
 if ( ! defined( 'FILE_EDITOR_VERSION' ) ) {
-    define( 'FILE_EDITOR_VERSION', '1.39' );
+    define( 'FILE_EDITOR_VERSION', '1.40' );
 }
 if ( ! defined( 'FILE_EDITOR_PLUGIN_FILE' ) ) {
     define( 'FILE_EDITOR_PLUGIN_FILE', __FILE__ );
@@ -33,12 +34,22 @@ if ( ! defined( 'FILE_EDITOR_OPTION_KEY' ) ) {
 }
 
 require_once plugin_dir_path( __FILE__ ) . 'includes/class-flmngr-security.php';
-require_once plugin_dir_path( __FILE__ ) . 'includes/translations.php';
 require_once plugin_dir_path( __FILE__ ) . 'includes/class-flmngr-backend.php';
 require_once plugin_dir_path( __FILE__ ) . 'includes/class-flmngr-archives.php';
 require_once plugin_dir_path( __FILE__ ) . 'includes/class-flmngr-editor.php';
+require_once plugin_dir_path( __FILE__ ) . 'includes/class-flmngr-history.php';
+require_once plugin_dir_path( __FILE__ ) . 'includes/class-flmngr-locks.php';
 require_once plugin_dir_path( __FILE__ ) . 'admin/class-flmngr-admin.php';
 require_once plugin_dir_path( __FILE__ ) . 'includes/class-file-editor-updater.php';
+
+/**
+ * Translations from languages/ (file-editor-<locale>.mo; JS strings from the .json files).
+ * Loaded on after_setup_theme, not init: Simple History reads this plugin's logger
+ * messages on after_setup_theme, and they must be translated by then.
+ */
+add_action( 'after_setup_theme', function() {
+    load_plugin_textdomain( 'file-editor', false, dirname( plugin_basename( __FILE__ ) ) . '/languages' );
+}, 0 );
 
 /**
  * Default plugin options stored on activation.
@@ -54,7 +65,10 @@ if ( ! function_exists( 'file_editor_get_default_options' ) ) {
             'ui_font_size'     => 15,
             'editor_font_size' => 13,
             'backup_on_save'   => true,
+            'backups_per_file' => 0,
             'php_lint_check'   => true,
+            'diff_before_save' => 'protected',
+            'delete_data_on_uninstall' => false,
         );
     }
 }
@@ -89,11 +103,34 @@ add_action( 'plugins_loaded', function() {
     $editor = new FILE_EDITOR_Editor( $security );
     $editor->register_hooks();
 
+    $history = new FILE_EDITOR_History( $security );
+    $history->register_hooks();
+
+    $locks = new FILE_EDITOR_Locks( $security );
+    $locks->register_hooks();
+
     ( new FILE_EDITOR_Updater() )->register_hooks();
+
+    // Do not prune historical backups when installing or updating. A positive
+    // retention limit is applied only on subsequent saves or a deliberate settings change.
 
     if ( is_admin() ) {
         $admin = new FILE_EDITOR_Admin( $security );
         $admin->register_hooks();
+    }
+} );
+
+/**
+ * Simple History integration: log who edited what in File Editor.
+ * Runs only when Simple History is active (it fires this action while loading loggers).
+ */
+add_action( 'simple_history/add_custom_logger', function( $simple_history ) {
+    if ( ! class_exists( '\Simple_History\Loggers\Logger' ) || ! is_object( $simple_history ) || ! method_exists( $simple_history, 'register_logger' ) ) {
+        return;
+    }
+    require_once FILE_EDITOR_PLUGIN_DIR . 'includes/class-flmngr-simple-history-logger.php';
+    if ( class_exists( 'FILE_EDITOR_Simple_History_Logger' ) ) {
+        $simple_history->register_logger( 'FILE_EDITOR_Simple_History_Logger' );
     }
 } );
 

@@ -88,12 +88,43 @@ $all_roles = wp_roles()->get_names();
             <tr>
                 <th scope="row"><?php esc_html_e( 'Allowed roles', 'file-editor' ); ?></th>
                 <td>
+                    <?php $flmngr_risky_selected = array(); ?>
                     <?php foreach ( $all_roles as $role_key => $role_label ) : ?>
+                        <?php
+                        $flmngr_role_obj = get_role( $role_key );
+                        // Roles that may not even use the Media Library should not manage files.
+                        $flmngr_is_risky = 'administrator' !== $role_key && ( ! $flmngr_role_obj || ! $flmngr_role_obj->has_cap( 'upload_files' ) );
+                        $flmngr_checked  = in_array( $role_key, (array) $options['allowed_roles'], true );
+                        if ( $flmngr_is_risky && $flmngr_checked ) {
+                            $flmngr_risky_selected[] = translate_user_role( $role_label );
+                        }
+                        ?>
                         <label style="display:block;margin-bottom:4px;">
-                            <input type="checkbox" name="file_editor_settings[allowed_roles][]" value="<?php echo esc_attr( $role_key ); ?>" <?php checked( in_array( $role_key, (array) $options['allowed_roles'], true ) ); ?> />
+                            <input type="checkbox" name="file_editor_settings[allowed_roles][]" value="<?php echo esc_attr( $role_key ); ?>" <?php checked( $flmngr_checked ); ?> />
                             <?php echo esc_html( translate_user_role( $role_label ) ); ?>
+                            <?php if ( $flmngr_is_risky ) : ?>
+                                <span class="description" style="color:#b32d2e;">— <?php esc_html_e( 'not recommended: this role cannot upload files to the Media Library', 'file-editor' ); ?></span>
+                            <?php endif; ?>
                         </label>
                     <?php endforeach; ?>
+                    <?php if ( ! empty( $flmngr_risky_selected ) ) : ?>
+                        <div class="notice notice-warning inline" style="margin:8px 0;">
+                            <p>
+                                <?php
+                                echo esc_html(
+                                    sprintf(
+                                        /* translators: %s: comma-separated role names. */
+                                        __( 'Access is granted to roles that cannot upload files in WordPress: %s. In the uploads mode they can upload, rename and delete files in wp-content/uploads.', 'file-editor' ),
+                                        implode( ', ', $flmngr_risky_selected )
+                                    )
+                                );
+                                ?>
+                            </p>
+                        </div>
+                    <?php endif; ?>
+                    <p class="description">
+                        <?php esc_html_e( 'Roles other than Administrator get access only in the wp-content/uploads mode and can use only the file types allowed in the Media Library.', 'file-editor' ); ?>
+                    </p>
                     <p class="description" style="color:#b32d2e;">
                         <strong><?php esc_html_e( 'Security notice:', 'file-editor' ); ?></strong>
                         <?php esc_html_e( 'Access to ABSPATH, wp-content, and PHP/executable code editing is restricted to Administrators (and Super Admins on WordPress Multisite) to prevent remote code execution through lower-privileged roles. WordPress system files can be edited safely (with backups and automatic rollback), but deleting or renaming critical system paths is blocked.', 'file-editor' ); ?>
@@ -107,9 +138,31 @@ $all_roles = wp_roles()->get_names();
                         <input type="checkbox" name="file_editor_settings[backup_on_save]" value="1" <?php checked( ! empty( $options['backup_on_save'] ) ); ?> />
                         <?php esc_html_e( 'Create a protected backup (.bak.php in wp-content/file-editor-backups/) before saving a file', 'file-editor' ); ?>
                     </label>
+                    <label style="display:block;margin:0 0 6px 24px;">
+                        <?php esc_html_e( 'Keep backups per file:', 'file-editor' ); ?>
+                        <input name="file_editor_settings[backups_per_file]" type="number" min="0" max="100" class="small-text" value="<?php echo esc_attr( isset( $options['backups_per_file'] ) ? (int) $options['backups_per_file'] : 0 ); ?>" />
+                        <span class="description"><?php esc_html_e( '0 keeps all backups; enabling or lowering a positive limit deletes older copies, including after saves.', 'file-editor' ); ?></span>
+                    </label>
                     <label style="display:block;">
                         <input type="checkbox" name="file_editor_settings[php_lint_check]" value="1" <?php checked( ! empty( $options['php_lint_check'] ) ); ?> />
                         <?php esc_html_e( 'Check PHP syntax and run a loopback health check with automatic rollback on fatal errors', 'file-editor' ); ?>
+                    </label>
+                    <label style="display:block;margin-top:6px;">
+                        <?php esc_html_e( 'Show changes before saving:', 'file-editor' ); ?>
+                        <select name="file_editor_settings[diff_before_save]">
+                            <option value="protected" <?php selected( $options['diff_before_save'] ?? 'protected', 'protected' ); ?>><?php esc_html_e( 'for WordPress system files', 'file-editor' ); ?></option>
+                            <option value="all" <?php selected( $options['diff_before_save'] ?? 'protected', 'all' ); ?>><?php esc_html_e( 'for all files', 'file-editor' ); ?></option>
+                            <option value="never" <?php selected( $options['diff_before_save'] ?? 'protected', 'never' ); ?>><?php esc_html_e( 'never', 'file-editor' ); ?></option>
+                        </select>
+                    </label>
+                </td>
+            </tr>
+            <tr>
+                <th scope="row"><?php esc_html_e( 'Uninstall', 'file-editor' ); ?></th>
+                <td>
+                    <label style="display:block;">
+                        <input type="checkbox" name="file_editor_settings[delete_data_on_uninstall]" value="1" <?php checked( ! empty( $options['delete_data_on_uninstall'] ) ); ?> />
+                        <?php esc_html_e( 'Delete backups and the audit log (wp-content/file-editor-backups/) when the plugin is deleted', 'file-editor' ); ?>
                     </label>
                 </td>
             </tr>

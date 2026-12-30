@@ -1,0 +1,1331 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: File Editor\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"X-Domain: file-editor\n"
+"POT-Creation-Date: 2026-12-15 19:15+0000\n"
+"Plural-Forms: nplurals=INTEGER; plural=EXPRESSION;\n"
+
+msgid " B"
+msgstr ""
+
+msgid " MB limit"
+msgstr ""
+
+msgid " exceeds the "
+msgstr ""
+
+msgid " files)"
+msgstr ""
+
+msgid " files, for example: "
+msgstr ""
+
+msgid " items"
+msgstr ""
+
+msgid " items; only part of the list is shown."
+msgstr ""
+
+msgid " · Files: "
+msgstr ""
+
+msgid " · Scan limited to the first "
+msgstr ""
+
+msgid " · Subfolders: "
+msgstr ""
+
+msgid "\" has been modified. Close the tab without saving?"
+msgstr ""
+
+msgid "\" permanently?"
+msgstr ""
+
+msgid "). Continue?"
+msgstr ""
+
+msgid ", backup created"
+msgstr ""
+
+msgid ". Protected system paths will be skipped ("
+msgstr ""
+
+msgid "1 day"
+msgstr ""
+
+msgid "30 days"
+msgstr ""
+
+msgid "7 days"
+msgstr ""
+
+msgid "90 days"
+msgstr ""
+
+msgid ": "
+msgstr ""
+
+msgid "A fatal PHP error occurred during the admin request."
+msgstr ""
+
+msgid "A fatal PHP error occurred during the front-end request."
+msgstr ""
+
+#, php-format
+msgid "A fatal PHP error occurred while loading: %s."
+msgstr ""
+
+msgid "A file in the archive exceeds the 50 MB limit."
+msgstr ""
+
+msgid "ABSPATH (Site root)"
+msgstr ""
+
+msgid "Absolute URL"
+msgstr ""
+
+msgid "Access denied for your account or role."
+msgstr ""
+
+#, php-format
+msgid "Access is granted to roles that cannot upload files in WordPress: %s. In the uploads mode they can upload, rename and delete files in wp-content/uploads."
+msgstr ""
+
+msgid "Access to ABSPATH, wp-content, and PHP/executable code editing is restricted to Administrators (and Super Admins on WordPress Multisite) to prevent remote code execution through lower-privileged roles. WordPress system files can be edited safely (with backups and automatic rollback), but deleting or renaming critical system paths is blocked."
+msgstr ""
+
+msgid "Action"
+msgstr ""
+
+msgid "Actions"
+msgstr ""
+
+msgid "Add to favorites"
+msgstr ""
+
+msgid "All"
+msgstr ""
+
+msgid "All File Editor activity"
+msgstr ""
+
+msgid "Allowed roles"
+msgstr ""
+
+msgid "An item with the duplicate name already exists."
+msgstr ""
+
+msgid "An item with the target name already exists."
+msgstr ""
+
+msgid "An item with this name already exists."
+msgstr ""
+
+msgid "Appearance of the built-in editor toolbar and search panel."
+msgstr ""
+
+msgid "Apply"
+msgstr ""
+
+msgid "Apply this action"
+msgstr ""
+
+msgid "Archive"
+msgstr ""
+
+msgid "Archive not found."
+msgstr ""
+
+msgid "Archive: "
+msgstr ""
+
+msgid "Archives"
+msgstr ""
+
+msgid "Attempted to access a path outside the root directory."
+msgstr ""
+
+msgid "B"
+msgstr ""
+
+msgid "Back"
+msgstr ""
+
+msgid "Backup"
+msgstr ""
+
+msgid "Backup from "
+msgstr ""
+
+msgid "Backup not found."
+msgstr ""
+
+msgid "Backups"
+msgstr ""
+
+msgid "Backups and change history of this file"
+msgstr ""
+
+msgid "Below: what changed on the server since you opened the file."
+msgstr ""
+
+msgid "Binary files cannot be edited in the text editor."
+msgstr ""
+
+msgid "Binary files cannot be saved from the text editor."
+msgstr ""
+
+msgid "Blocked"
+msgstr ""
+
+msgid "Blocked actions"
+msgstr ""
+
+msgid "Blocked creating \"{file_path}\" in a protected location ({details})"
+msgstr ""
+
+msgid "Blocked creating archive in protected location \"{file_path}\" ({details})"
+msgstr ""
+
+msgid "Blocked deletion of protected \"{file_path}\" ({details})"
+msgstr ""
+
+msgid "Blocked editing of protected file \"{file_path}\" ({details})"
+msgstr ""
+
+msgid "Blocked extracting archive \"{file_path}\" to a protected location ({details})"
+msgstr ""
+
+msgid "Blocked renaming of protected \"{file_path}\" ({details})"
+msgstr ""
+
+msgid "Blocked upload to protected folder \"{file_path}\" ({details})"
+msgstr ""
+
+msgid "CSS file"
+msgstr ""
+
+msgid "Calculate size"
+msgstr ""
+
+msgid "Calculating..."
+msgstr ""
+
+msgid "Cancel"
+msgstr ""
+
+msgid "Cancel without making changes"
+msgstr ""
+
+msgid "Changed during the last"
+msgstr ""
+
+msgid "Changed files: "
+msgstr ""
+
+msgid "Changes"
+msgstr ""
+
+msgid "Check PHP syntax and run a loopback health check with automatic rollback on fatal errors"
+msgstr ""
+
+msgid "Classic light"
+msgstr ""
+
+msgid "Clear the list"
+msgstr ""
+
+msgid "Close"
+msgstr ""
+
+msgid "Close (Esc)"
+msgstr ""
+
+msgid "Close search"
+msgstr ""
+
+msgid "Close tab"
+msgstr ""
+
+msgid "Code"
+msgstr ""
+
+msgid "Code editor and protection"
+msgstr ""
+
+msgid "Code syntax highlighting theme"
+msgstr ""
+
+msgid "Collapse"
+msgstr ""
+
+msgid "Color scheme for the code editor background and syntax highlighting."
+msgstr ""
+
+msgid "Compact"
+msgstr ""
+
+msgid "Compare and restore"
+msgstr ""
+
+msgid "Confirmation"
+msgstr ""
+
+msgid "Copied to clipboard"
+msgstr ""
+
+msgid "Copy"
+msgstr ""
+
+msgid "Could not copy to clipboard"
+msgstr ""
+
+msgid "Could not create a temporary ZIP archive."
+msgstr ""
+
+msgid "Could not create the archive"
+msgstr ""
+
+msgid "Could not create the item"
+msgstr ""
+
+msgid "Could not create the item. Check write permissions."
+msgstr ""
+
+msgid "Could not delete the item"
+msgstr ""
+
+msgid "Could not delete the items"
+msgstr ""
+
+msgid "Could not duplicate the item"
+msgstr ""
+
+msgid "Could not duplicate the item. It may contain unsupported files or exceed the safe copy limit."
+msgstr ""
+
+msgid "Could not extract the archive"
+msgstr ""
+
+msgid "Could not load the directory"
+msgstr ""
+
+msgid "Could not load the file list"
+msgstr ""
+
+msgid "Could not load the history"
+msgstr ""
+
+msgid "Could not open the archive for writing."
+msgstr ""
+
+msgid "Could not open the file"
+msgstr ""
+
+msgid "Could not read the ZIP archive."
+msgstr ""
+
+msgid "Could not read the archive"
+msgstr ""
+
+msgid "Could not read the backup"
+msgstr ""
+
+msgid "Could not read the file"
+msgstr ""
+
+msgid "Could not rename the item"
+msgstr ""
+
+msgid "Could not rename the item."
+msgstr ""
+
+msgid "Could not save the file"
+msgstr ""
+
+msgid "Could not save the file."
+msgstr ""
+
+msgid "Create"
+msgstr ""
+
+msgid "Create ZIP archive"
+msgstr ""
+
+msgid "Create a protected backup (.bak.php in wp-content/file-editor-backups/) before saving a file"
+msgstr ""
+
+msgid "Create in directory "
+msgstr ""
+
+msgid "Created"
+msgstr ""
+
+msgid "Created archive \"{file_path}\" ({details}) in File Editor"
+msgstr ""
+
+msgid "Created file \"{file_path}\" in File Editor"
+msgstr ""
+
+msgid "Created folder \"{file_path}\" in File Editor"
+msgstr ""
+
+msgid "Created, renamed and deleted files"
+msgstr ""
+
+msgid "Creating archive: "
+msgstr ""
+
+msgid "Creating, editing, uploading, extracting, and deleting files are disabled in wp-config.php."
+msgstr ""
+
+msgid "DISALLOW_FILE_EDIT restriction:"
+msgstr ""
+
+msgid "Dark"
+msgstr ""
+
+msgid "Dark (default)"
+msgstr ""
+
+msgid "Default root directory"
+msgstr ""
+
+msgid "Delete"
+msgstr ""
+
+msgid "Delete \""
+msgstr ""
+
+msgid "Delete backups and the audit log (wp-content/file-editor-backups/) when the plugin is deleted"
+msgstr ""
+
+msgid "Delete item"
+msgstr ""
+
+msgid "Delete selected items"
+msgstr ""
+
+msgid "Deleted"
+msgstr ""
+
+msgid "Deleted \"{file_path}\" in File Editor"
+msgstr ""
+
+msgid "Deleted old File Editor backups ({details})"
+msgstr ""
+
+msgid "Deletion blocked: selected WordPress system files or directories are protected (wp-admin and wp-includes are read-only)."
+msgstr ""
+
+msgid "Deletion was blocked"
+msgstr ""
+
+msgid "Directory loading failed"
+msgstr ""
+
+msgid "Directory not found."
+msgstr ""
+
+msgid "Directory tree"
+msgstr ""
+
+msgid "Discard changes"
+msgstr ""
+
+msgid "Dismiss notice"
+msgstr ""
+
+msgid "Download"
+msgstr ""
+
+msgid "Download ZIP"
+msgstr ""
+
+msgid "Download file"
+msgstr ""
+
+msgid "Downloaded"
+msgstr ""
+
+msgid "Downloaded ZIP \"{file_path}\" ({details}) in File Editor"
+msgstr ""
+
+msgid "Downloaded file \"{file_path}\" in File Editor"
+msgstr ""
+
+msgid "Downloads"
+msgstr ""
+
+msgid "Dracula (dark purple)"
+msgstr ""
+
+msgid "Drop files here"
+msgstr ""
+
+msgid "Drop files here or click to upload to the current folder"
+msgstr ""
+
+msgid "Duplicate"
+msgstr ""
+
+msgid "Duplicated"
+msgstr ""
+
+msgid "Duplicated \"{file_path}\" to \"{destination}\" in File Editor"
+msgstr ""
+
+msgid "Edit file"
+msgstr ""
+
+msgid "Edit of \"{file_path}\" caused a PHP error and was rolled back"
+msgstr ""
+
+msgid "Edited"
+msgstr ""
+
+msgid "Edited file \"{file_path}\" in File Editor"
+msgstr ""
+
+msgid "Edited files"
+msgstr ""
+
+msgid "Editing and uploading executable code (.php, .htaccess, etc.) are disabled by the WordPress configuration."
+msgstr ""
+
+msgid "Editing and uploading executable files are disabled by the DISALLOW_FILE_EDIT constant in wp-config.php."
+msgstr ""
+
+msgid "Editor font size"
+msgstr ""
+
+msgid "Editor panel theme"
+msgstr ""
+
+msgid "Enter from 2 to 200 characters to search."
+msgstr ""
+
+msgid "Executable files in uploads are a common sign of a hacked site — check them first."
+msgstr ""
+
+msgid "Existing files"
+msgstr ""
+
+msgid "Existing files found: "
+msgstr ""
+
+msgid "Existing files will be replaced during extraction ("
+msgstr ""
+
+msgid "Exit full screen"
+msgstr ""
+
+msgid "Expand"
+msgstr ""
+
+msgid "Extra large"
+msgstr ""
+
+msgid "Extract and overwrite"
+msgstr ""
+
+msgid "Extract here"
+msgstr ""
+
+msgid "Extract to folder"
+msgstr ""
+
+msgid "Extract to subfolder"
+msgstr ""
+
+msgid "Extracted archive \"{file_path}\" to \"{destination}\" in File Editor"
+msgstr ""
+
+msgid "Favorites"
+msgstr ""
+
+msgid "File"
+msgstr ""
+
+msgid "File Editor"
+msgstr ""
+
+msgid "File Editor Logger"
+msgstr ""
+
+msgid "File Editor action \"{file_editor_action}\" on \"{file_path}\""
+msgstr ""
+
+msgid "File List"
+msgstr ""
+
+msgid "File Manager Settings"
+msgstr ""
+
+msgid "File changes are disabled by the DISALLOW_FILE_MODS constant in wp-config.php."
+msgstr ""
+
+msgid "File contents"
+msgstr ""
+
+msgid "File history"
+msgstr ""
+
+msgid "File in wp-admin / wp-includes is read-only: editing and saving are disabled"
+msgstr ""
+
+msgid "File manager and open file tabs"
+msgstr ""
+
+msgid "File name or part of the path, e.g. header.php"
+msgstr ""
+
+msgid "File not found."
+msgstr ""
+
+msgid "File or directory not found."
+msgstr ""
+
+msgid "File upload failed"
+msgstr ""
+
+msgid "Files already exist"
+msgstr ""
+
+msgid "Files already exist in "
+msgstr ""
+
+msgid "Files changed recently in this folder and its subfolders"
+msgstr ""
+
+msgid "Files extracted: "
+msgstr ""
+
+msgid "Files in wp-admin and wp-includes are read-only and cannot be edited."
+msgstr ""
+
+msgid "Files skipped: "
+msgstr ""
+
+msgid "Files uploaded: "
+msgstr ""
+
+msgid "Filter by file name..."
+msgstr ""
+
+msgid "Find"
+msgstr ""
+
+msgid "Find and replace (Ctrl+F)"
+msgstr ""
+
+msgid "Find text..."
+msgstr ""
+
+msgid "Folder"
+msgstr ""
+
+msgid "Folder navigation"
+msgstr ""
+
+msgid "Folder not found."
+msgstr ""
+
+msgid "Folder size: "
+msgstr ""
+
+msgid "Folder:"
+msgstr ""
+
+msgid "Font size (folders and files)"
+msgstr ""
+
+msgid "Full screen"
+msgstr ""
+
+msgid "Full screen (F11)"
+msgstr ""
+
+msgid "GB"
+msgstr ""
+
+msgid "Go to file"
+msgstr ""
+
+msgid "Go to file (Ctrl+P)"
+msgstr ""
+
+msgid "Go up one level"
+msgstr ""
+
+msgid "History"
+msgstr ""
+
+msgid "In the editor"
+msgstr ""
+
+msgid "In the editor now"
+msgstr ""
+
+msgid "Invalid security token."
+msgstr ""
+
+msgid "Item duplicated: "
+msgstr ""
+
+msgid "Items to delete: "
+msgstr ""
+
+msgid "JavaScript file"
+msgstr ""
+
+msgid "KB"
+msgstr ""
+
+msgid "Keep backups per file:"
+msgstr ""
+
+msgid "Large"
+msgstr ""
+
+msgid "Large (default)"
+msgstr ""
+
+msgid "Larger"
+msgstr ""
+
+msgid "Largest"
+msgstr ""
+
+msgid "Last change: "
+msgstr ""
+
+msgid "Light (WordPress Light)"
+msgstr ""
+
+msgid "Light (default)"
+msgstr ""
+
+msgid "Load the server version"
+msgstr ""
+
+msgid "Loading file list..."
+msgstr ""
+
+msgid "Loading the file list..."
+msgstr ""
+
+msgid "Loading..."
+msgstr ""
+
+msgid "Logs who edited, created, renamed, deleted, uploaded or downloaded files in File Editor"
+msgstr ""
+
+msgid "MB"
+msgstr ""
+
+msgid "Match case"
+msgstr ""
+
+msgid "Matches replaced: "
+msgstr ""
+
+msgid "Matches: "
+msgstr ""
+
+msgid "Maximum file size (MB)"
+msgstr ""
+
+msgid "Media"
+msgstr ""
+
+msgid "Medium"
+msgstr ""
+
+msgid "Modified"
+msgstr ""
+
+msgid "Monokai (high contrast dark)"
+msgstr ""
+
+msgid "Name"
+msgstr ""
+
+msgid "New file"
+msgstr ""
+
+msgid "New folder"
+msgstr ""
+
+msgid "New name for "
+msgstr ""
+
+msgid "Next"
+msgstr ""
+
+msgid "Next file (→)"
+msgstr ""
+
+msgid "Next match (Enter)"
+msgstr ""
+
+msgid "No actions recorded for this file."
+msgstr ""
+
+msgid "No backups yet. A backup is created before each save if backups are enabled in the settings."
+msgstr ""
+
+msgid "No differences."
+msgstr ""
+
+msgid "No files were changed in this period."
+msgstr ""
+
+msgid "No files were received for upload."
+msgstr ""
+
+msgid "No files were selected for download."
+msgstr ""
+
+msgid "No items were selected to archive."
+msgstr ""
+
+msgid "Nord (cool dark blue)"
+msgstr ""
+
+msgid "Nothing found."
+msgstr ""
+
+msgid "OK"
+msgstr ""
+
+msgid "On the server now"
+msgstr ""
+
+msgid "One Dark (dark)"
+msgstr ""
+
+msgid "Only an administrator can modify or delete executable files."
+msgstr ""
+
+msgid "Only an administrator can upload or modify executable files."
+msgstr ""
+
+msgid "Only part of the files is listed: the site is too large."
+msgstr ""
+
+msgid "Only the first matches are shown; refine the search."
+msgstr ""
+
+msgid "Open File Manager"
+msgstr ""
+
+msgid "Open folder"
+msgstr ""
+
+msgid "Opened files appear here."
+msgstr ""
+
+msgid "Overwrite"
+msgstr ""
+
+msgid "Overwrite existing files in "
+msgstr ""
+
+msgid "Overwrite existing files?"
+msgstr ""
+
+msgid "Overwrite existing files? "
+msgstr ""
+
+msgid "Overwrite with my version"
+msgstr ""
+
+msgid "PHP file"
+msgstr ""
+
+#, php-format
+msgid "PHP syntax error on line %d: %s"
+msgstr ""
+
+msgid "Parent directory not found."
+msgstr ""
+
+msgid "Plugin version"
+msgstr ""
+
+msgid "Preview"
+msgstr ""
+
+msgid "Previous file (←)"
+msgstr ""
+
+msgid "Previous match (Shift+Enter)"
+msgstr ""
+
+msgid "Protected system paths were not deleted: "
+msgstr ""
+
+msgid "Protected system paths were skipped: "
+msgstr ""
+
+msgid "Read only"
+msgstr ""
+
+msgid "Read only: items in wp-admin and wp-includes cannot be edited, renamed, or deleted"
+msgstr ""
+
+msgid "Read-only mode (DISALLOW_FILE_MODS):"
+msgstr ""
+
+msgid "Reading archive..."
+msgstr ""
+
+msgid "Recent actions"
+msgstr ""
+
+msgid "Recent files"
+msgstr ""
+
+msgid "Recently changed"
+msgstr ""
+
+msgid "Recently changed files"
+msgstr ""
+
+msgid "Refresh tree"
+msgstr ""
+
+msgid "Relative link"
+msgstr ""
+
+msgid "Remove from favorites"
+msgstr ""
+
+msgid "Rename"
+msgstr ""
+
+msgid "Renamed"
+msgstr ""
+
+msgid "Renamed \"{file_path}\" to \"{destination}\" in File Editor"
+msgstr ""
+
+msgid "Replace"
+msgstr ""
+
+msgid "Replace all"
+msgstr ""
+
+msgid "Replace existing files"
+msgstr ""
+
+msgid "Replace with..."
+msgstr ""
+
+msgid "Request failed"
+msgstr ""
+
+msgid "Restore this version"
+msgstr ""
+
+msgid "Restoring saves this version as the current file (the current version is backed up first)."
+msgstr ""
+
+msgid "Roles other than Administrator get access only in the wp-content/uploads mode and can use only the file types allowed in the Media Library."
+msgstr ""
+
+msgid "Rolled back after a PHP error"
+msgstr ""
+
+msgid "Save"
+msgstr ""
+
+msgid "Save changes (Ctrl+S)"
+msgstr ""
+
+msgid "Save changes?"
+msgstr ""
+
+msgid "Saved ("
+msgstr ""
+
+msgid "Saved version"
+msgstr ""
+
+msgid "Saving..."
+msgstr ""
+
+msgid "Search"
+msgstr ""
+
+msgid "Search failed"
+msgstr ""
+
+msgid "Search in files"
+msgstr ""
+
+msgid "Search text inside files of this folder and its subfolders"
+msgstr ""
+
+msgid "Searching..."
+msgstr ""
+
+msgid "Security notice:"
+msgstr ""
+
+msgid "Selected WordPress system files/directories are protected from deletion. You can edit their code in the editor tab."
+msgstr ""
+
+msgid "Selected items: "
+msgstr ""
+
+msgid "Sets the folder opened when you enter the file manager."
+msgstr ""
+
+msgid "Sets the font size for both the folder tree and the file list."
+msgstr ""
+
+msgid "Sets the monospace font size in the built-in code editor."
+msgstr ""
+
+msgid "Settings"
+msgstr ""
+
+msgid "Show"
+msgstr ""
+
+msgid "Show changes before saving:"
+msgstr ""
+
+msgid "Show unsaved changes"
+msgstr ""
+
+msgid "Site folders"
+msgstr ""
+
+msgid "Site root"
+msgstr ""
+
+msgid "Size"
+msgstr ""
+
+msgid "Skip"
+msgstr ""
+
+msgid "Skip existing files"
+msgstr ""
+
+msgid "Small"
+msgstr ""
+
+msgid "Solarized Light (warm light)"
+msgstr ""
+
+msgid "Standard (default)"
+msgstr ""
+
+msgid "Star a file in the editor to add it here."
+msgstr ""
+
+msgid "System file"
+msgstr ""
+
+msgid "System file protected from deletion and renaming; editing is protected by a .bak.php backup and automatic rollback"
+msgstr ""
+
+msgid "System item"
+msgstr ""
+
+msgid "System item: protected from deletion and renaming; code editing is allowed"
+msgstr ""
+
+msgid "Target directory not found."
+msgstr ""
+
+msgid "Text file"
+msgstr ""
+
+msgid "Text to find, e.g. eval( or base64_decode"
+msgstr ""
+
+msgid "The PHP ZipArchive extension is not available on this server."
+msgstr ""
+
+msgid "The PHP ZipArchive extension is not installed."
+msgstr ""
+
+msgid "The ZIP archive is invalid or corrupted."
+msgstr ""
+
+#, php-format
+msgid "The archive contains too many items (maximum: %d)."
+msgstr ""
+
+msgid "The archive extraction data limit was exceeded."
+msgstr ""
+
+msgid "The archive is empty"
+msgstr ""
+
+msgid "The change caused a critical PHP error and was automatically rolled back: "
+msgstr ""
+
+msgid "The destination directory is not writable."
+msgstr ""
+
+msgid "The extraction target directory is unavailable."
+msgstr ""
+
+msgid "The file \""
+msgstr ""
+
+msgid "The file could not be found."
+msgstr ""
+
+msgid "The file exceeds the editor limit (32 MB)."
+msgstr ""
+
+msgid "The file is read-only."
+msgstr ""
+
+msgid "The file is read-only. Saving changes is not allowed."
+msgstr ""
+
+#, php-format
+msgid "The file is too large to show changes. Size before: %1$s bytes, after: %2$s bytes."
+msgstr ""
+
+msgid "The file is too large to show the changes."
+msgstr ""
+
+msgid "The file is write-protected on the server."
+msgstr ""
+
+msgid "The file limit was reached; search in a smaller folder."
+msgstr ""
+
+msgid "The file or folder name cannot be empty."
+msgstr ""
+
+msgid "The file to edit could not be found."
+msgstr ""
+
+msgid "The file was changed on the server"
+msgstr ""
+
+msgid "The file was changed on the server after you opened it (FTP, deploy, another tab or user)."
+msgstr ""
+
+msgid "The file was changed on the server after you opened it (FTP, deploy, another tab or user). Overwrite those changes with your version?"
+msgstr ""
+
+msgid "The file was changed on the server after you opened it."
+msgstr ""
+
+msgid "The file was saved, but the site health check could not be completed, so a PHP error would not have been rolled back automatically. Check the site manually."
+msgstr ""
+
+msgid "The name cannot be empty."
+msgstr ""
+
+msgid "The parent directory is unavailable or does not exist."
+msgstr ""
+
+msgid "The path is outside the allowed area."
+msgstr ""
+
+msgid "The server version was loaded. Press Ctrl+Z to get your text back."
+msgstr ""
+
+msgid "The target file could not be found."
+msgstr ""
+
+msgid "The time limit was reached; search in a smaller folder."
+msgstr ""
+
+msgid "The total extracted size exceeds the 200 MB limit."
+msgstr ""
+
+msgid "This file type is not allowed for your role. You can use the same file types as in the Media Library."
+msgstr ""
+
+msgid "This folder contains more than "
+msgstr ""
+
+msgid "This folder is empty or no items match your search"
+msgstr ""
+
+msgid "This folder is too large to check safely; the operation was blocked."
+msgstr ""
+
+msgid "This is a WordPress system file. Check the changes before saving."
+msgstr ""
+
+msgid "This item cannot be duplicated."
+msgstr ""
+
+msgid "This system file or directory is protected from duplication."
+msgstr ""
+
+msgid "This system file or directory is protected from renaming. Code editing is still available."
+msgstr ""
+
+msgid "Too many changed files; choose a shorter period or a smaller folder."
+msgstr ""
+
+msgid "Total size: "
+msgstr ""
+
+msgid "Type part of a file name or path."
+msgstr ""
+
+msgid "Uninstall"
+msgstr ""
+
+msgid "Unsaved changes"
+msgstr ""
+
+msgid "Up"
+msgstr ""
+
+msgid "Update"
+msgstr ""
+
+msgid "Update only when the source file is newer"
+msgstr ""
+
+msgid "Upload"
+msgstr ""
+
+msgid "Uploaded"
+msgstr ""
+
+msgid "Uploaded and overwrote file \"{file_path}\" in File Editor"
+msgstr ""
+
+msgid "Uploaded file \"{file_path}\" in File Editor"
+msgstr ""
+
+msgid "Uploads and archives"
+msgstr ""
+
+msgid "Very large"
+msgstr ""
+
+msgid "View archive contents"
+msgstr ""
+
+msgid "View file (read only)"
+msgstr ""
+
+msgid "When you opened it"
+msgstr ""
+
+msgid "Will be saved"
+msgstr ""
+
+msgid "Wrap"
+msgstr ""
+
+msgid "Wrap long lines"
+msgstr ""
+
+msgid "You do not have permission to access the file manager."
+msgstr ""
+
+msgid "You do not have permission to change these settings."
+msgstr ""
+
+msgid "Your changes may conflict."
+msgstr ""
+
+msgid "ZIP archive not found."
+msgstr ""
+
+msgid "code"
+msgstr ""
+
+msgid "code in uploads"
+msgstr ""
+
+msgid "could not save the file"
+msgstr ""
+
+msgid "files"
+msgstr ""
+
+msgid "files checked: "
+msgstr ""
+
+msgid "files: "
+msgstr ""
+
+msgid "for WordPress system files"
+msgstr ""
+
+msgid "for all files"
+msgstr ""
+
+msgid "health check not completed"
+msgstr ""
+
+msgid "invalid file name"
+msgstr ""
+
+msgid "is editing this file now"
+msgstr ""
+
+msgid "item"
+msgstr ""
+
+msgid "items"
+msgstr ""
+
+msgid "never"
+msgstr ""
+
+msgid "newest shown: "
+msgstr ""
+
+msgid "not recommended: this role cannot upload files to the Media Library"
+msgstr ""
+
+msgid "0 keeps all backups; enabling or lowering a positive limit deletes older copies, including after saves."
+msgstr ""
+
+msgid "since"
+msgstr ""
+
+msgid "system files cannot be overwritten by uploads (open the file in the code editor)"
+msgstr ""
+
+msgid "unchanged lines: "
+msgstr ""
+
+msgid "upload error #"
+msgstr ""
+
+msgid "wp-admin and wp-includes are read-only"
+msgstr ""
+
+msgid "wp-admin and wp-includes are read-only: archives cannot be created there."
+msgstr ""
+
+msgid "wp-admin and wp-includes are read-only: archives cannot be extracted there."
+msgstr ""
+
+msgid "wp-admin and wp-includes are read-only: creating files and folders is not allowed."
+msgstr ""
+
+msgid "wp-admin and wp-includes are read-only: file uploads are not allowed."
+msgstr ""
+
+msgid "wp-admin and wp-includes are read-only: renaming is not allowed."
+msgstr ""
+
+msgid "wp-admin and wp-includes are read-only: viewing, searching, and downloading are allowed"
+msgstr ""

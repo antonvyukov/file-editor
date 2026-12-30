@@ -354,7 +354,8 @@ class FILE_EDITOR_Backend {
 
         $name = basename( $source );
         $duplicate_name = $this->build_duplicate_name( $name, is_dir( $source ) );
-        $can_write = $this->security->assert_can_write_file( $duplicate_name, false );
+        // A folder copy only duplicates files that already exist; only file names are checked.
+        $can_write = $this->security->assert_can_write_file( is_dir( $source ) ? '' : $duplicate_name, false );
         if ( is_wp_error( $can_write ) ) {
             wp_send_json_error( array( 'message' => $can_write->get_error_message() ), 403 );
         }
@@ -475,7 +476,8 @@ class FILE_EDITOR_Backend {
             wp_send_json_error( array( 'message' => $can_modify->get_error_message() ), 403 );
         }
 
-        $can_write = $this->security->assert_can_write_file( $new_name, false );
+        // Folder names have no file type; only file names are checked.
+        $can_write = $this->security->assert_can_write_file( is_dir( $source ) ? '' : $new_name, false );
         if ( is_wp_error( $can_write ) ) {
             wp_send_json_error( array( 'message' => $can_write->get_error_message() ), 403 );
         }

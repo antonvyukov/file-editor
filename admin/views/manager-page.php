@@ -40,6 +40,24 @@ $syntax_theme     = in_array( $ui_options['syntax_theme'] ?? 'default', array( '
             <div id="flmngr-folder-tree" class="flmngr-folder-tree">
                 <div class="flmngr-tree-loading"><?php esc_html_e( 'Loading...', 'file-editor' ); ?></div>
             </div>
+            <div class="flmngr-side-lists">
+                <div class="flmngr-sidebar-header">
+                    <span class="dashicons dashicons-star-filled"></span>
+                    <span><?php esc_html_e( 'Favorites', 'file-editor' ); ?></span>
+                    <button type="button" class="flmngr-icon-only" id="flmngr-quick-open-btn" title="<?php esc_attr_e( 'Go to file (Ctrl+P)', 'file-editor' ); ?>" aria-label="<?php esc_attr_e( 'Go to file (Ctrl+P)', 'file-editor' ); ?>">
+                        <span class="dashicons dashicons-search"></span>
+                    </button>
+                </div>
+                <div id="flmngr-fav-list" class="flmngr-side-list"></div>
+                <div class="flmngr-sidebar-header">
+                    <span class="dashicons dashicons-clock"></span>
+                    <span><?php esc_html_e( 'Recent files', 'file-editor' ); ?></span>
+                    <button type="button" class="flmngr-icon-only" id="flmngr-recent-clear" title="<?php esc_attr_e( 'Clear the list', 'file-editor' ); ?>" aria-label="<?php esc_attr_e( 'Clear the list', 'file-editor' ); ?>">
+                        <span class="dashicons dashicons-dismiss"></span>
+                    </button>
+                </div>
+                <div id="flmngr-recent-list" class="flmngr-side-list"></div>
+            </div>
         </aside>
 
         <!-- Main Tabbed File Browser & Multi-File Editor Panel -->
@@ -106,6 +124,14 @@ $syntax_theme     = in_array( $ui_options['syntax_theme'] ?? 'default', array( '
                         <span class="dashicons dashicons-search"></span>
                         <input type="search" id="flmngr-search-input" placeholder="<?php esc_attr_e( 'Filter by file name...', 'file-editor' ); ?>" />
                     </div>
+                    <button type="button" class="button flmngr-btn-icon" id="flmngr-recent-open" title="<?php esc_attr_e( 'Files changed recently in this folder and its subfolders', 'file-editor' ); ?>">
+                        <span class="dashicons dashicons-clock"></span>
+                        <span><?php esc_html_e( 'Recently changed', 'file-editor' ); ?></span>
+                    </button>
+                    <button type="button" class="button flmngr-btn-icon" id="flmngr-content-search-open" title="<?php esc_attr_e( 'Search text inside files of this folder and its subfolders', 'file-editor' ); ?>">
+                        <span class="dashicons dashicons-search"></span>
+                        <span><?php esc_html_e( 'Search in files', 'file-editor' ); ?></span>
+                    </button>
                     <div class="flmngr-filter-tabs" role="tablist">
                         <button type="button" class="flmngr-tab is-active" data-filter="all"><?php esc_html_e( 'All', 'file-editor' ); ?></button>
                         <button type="button" class="flmngr-tab" data-filter="code"><?php esc_html_e( 'Code', 'file-editor' ); ?></button>
@@ -142,8 +168,23 @@ $syntax_theme     = in_array( $ui_options['syntax_theme'] ?? 'default', array( '
                             <strong id="flmngr-editor-filename">file.php</strong>
                             <span id="flmngr-editor-protected" class="flmngr-protected-icon dashicons dashicons-lock" hidden title="<?php esc_attr_e( 'System file protected from deletion and renaming; editing is protected by a .bak.php backup and automatic rollback', 'file-editor' ); ?>" aria-label="<?php esc_attr_e( 'System file', 'file-editor' ); ?>"></span>
                             <span id="flmngr-editor-status" class="flmngr-editor-status"></span>
+                            <span id="flmngr-editor-lastedit" class="flmngr-editor-lastedit" hidden></span>
+                            <span id="flmngr-editor-lock" class="flmngr-editor-lock" role="status" hidden></span>
                         </div>
                         <div class="flmngr-code-actions">
+                            <button type="button" class="button flmngr-editor-btn" id="flmngr-editor-fav" aria-pressed="false" title="<?php esc_attr_e( 'Add to favorites', 'file-editor' ); ?>">
+                                <span class="dashicons dashicons-star-empty"></span>
+                            </button>
+                            <button type="button" class="button flmngr-editor-btn" id="flmngr-editor-changes" title="<?php esc_attr_e( 'Show unsaved changes', 'file-editor' ); ?>">
+                                <span class="dashicons dashicons-editor-ul"></span>
+                                <span><?php esc_html_e( 'Changes', 'file-editor' ); ?></span>
+                            </button>
+                            <?php if ( $this->security->user_can_view_history() ) : ?>
+                            <button type="button" class="button flmngr-editor-btn" id="flmngr-editor-history" title="<?php esc_attr_e( 'Backups and change history of this file', 'file-editor' ); ?>">
+                                <span class="dashicons dashicons-backup"></span>
+                                <span><?php esc_html_e( 'History', 'file-editor' ); ?></span>
+                            </button>
+                            <?php endif; ?>
                             <button type="button" class="button flmngr-editor-btn" id="flmngr-editor-find" title="<?php esc_attr_e( 'Find and replace (Ctrl+F)', 'file-editor' ); ?>">
                                 <span class="dashicons dashicons-search"></span>
                                 <span><?php esc_html_e( 'Find', 'file-editor' ); ?></span>
@@ -272,4 +313,95 @@ $syntax_theme     = in_array( $ui_options['syntax_theme'] ?? 'default', array( '
             </div>
         </div>
     </form>
+</div>
+<!-- Diff Modal (unsaved changes, save preview, conflicts, backups) -->
+<div id="flmngr-diff-modal" class="flmngr-code-modal" hidden>
+    <div class="flmngr-dialog-card flmngr-dialog-wide" role="dialog" aria-modal="true" aria-labelledby="flmngr-diff-title">
+        <div class="flmngr-dialog-head">
+            <strong id="flmngr-diff-title"><?php esc_html_e( 'Changes', 'file-editor' ); ?></strong>
+            <button type="button" class="flmngr-icon-only" id="flmngr-diff-close" aria-label="<?php esc_attr_e( 'Close', 'file-editor' ); ?>"><span class="dashicons dashicons-no-alt"></span></button>
+        </div>
+        <div class="flmngr-dialog-body">
+            <p id="flmngr-diff-desc" class="description" style="margin-top:0;"></p>
+            <div class="flmngr-diff-legend">
+                <span class="flmngr-diff-legend-del" id="flmngr-diff-left-label"></span>
+                <span class="flmngr-diff-legend-add" id="flmngr-diff-right-label"></span>
+                <span id="flmngr-diff-stats" class="flmngr-diff-stats"></span>
+            </div>
+            <div id="flmngr-diff-view" class="flmngr-diff-view"></div>
+        </div>
+        <div class="flmngr-dialog-foot" id="flmngr-diff-actions"></div>
+    </div>
+</div>
+<!-- History Modal (backups and audit entries of one file) -->
+<div id="flmngr-history-modal" class="flmngr-code-modal" hidden>
+    <div class="flmngr-dialog-card flmngr-dialog-wide" role="dialog" aria-modal="true" aria-labelledby="flmngr-history-title">
+        <div class="flmngr-dialog-head">
+            <strong id="flmngr-history-title"><?php esc_html_e( 'File history', 'file-editor' ); ?></strong>
+            <button type="button" class="flmngr-icon-only" id="flmngr-history-close" aria-label="<?php esc_attr_e( 'Close', 'file-editor' ); ?>"><span class="dashicons dashicons-no-alt"></span></button>
+        </div>
+        <div class="flmngr-dialog-body flmngr-history-body">
+            <h3 class="flmngr-history-h"><?php esc_html_e( 'Backups', 'file-editor' ); ?></h3>
+            <div id="flmngr-history-backups" class="flmngr-history-list"></div>
+            <h3 class="flmngr-history-h"><?php esc_html_e( 'Recent actions', 'file-editor' ); ?></h3>
+            <div id="flmngr-history-entries" class="flmngr-history-list"></div>
+        </div>
+    </div>
+</div>
+<!-- Search in File Contents Modal -->
+<div id="flmngr-csearch-modal" class="flmngr-code-modal" hidden>
+    <form id="flmngr-csearch-form" class="flmngr-dialog-card flmngr-dialog-wide" role="dialog" aria-modal="true" aria-labelledby="flmngr-csearch-title">
+        <div class="flmngr-dialog-head">
+            <strong id="flmngr-csearch-title"><?php esc_html_e( 'Search in files', 'file-editor' ); ?></strong>
+            <button type="button" class="flmngr-icon-only" id="flmngr-csearch-close" aria-label="<?php esc_attr_e( 'Close', 'file-editor' ); ?>"><span class="dashicons dashicons-no-alt"></span></button>
+        </div>
+        <div class="flmngr-dialog-body">
+            <p class="description" style="margin-top:0;"><?php esc_html_e( 'Folder:', 'file-editor' ); ?> <code id="flmngr-csearch-path">/</code></p>
+            <div class="flmngr-csearch-row">
+                <input type="search" id="flmngr-csearch-input" class="regular-text" placeholder="<?php esc_attr_e( 'Text to find, e.g. eval( or base64_decode', 'file-editor' ); ?>" />
+                <label><input type="checkbox" id="flmngr-csearch-case" /> <?php esc_html_e( 'Match case', 'file-editor' ); ?></label>
+                <button type="submit" class="button button-primary" id="flmngr-csearch-go"><?php esc_html_e( 'Search', 'file-editor' ); ?></button>
+            </div>
+            <p id="flmngr-csearch-status" class="description" role="status" aria-live="polite"></p>
+            <div id="flmngr-csearch-results" class="flmngr-csearch-results"></div>
+        </div>
+    </form>
+</div>
+<!-- Recently Changed Files Modal -->
+<div id="flmngr-recent-modal" class="flmngr-code-modal" hidden>
+    <form id="flmngr-recent-form" class="flmngr-dialog-card flmngr-dialog-wide" role="dialog" aria-modal="true" aria-labelledby="flmngr-recent-title">
+        <div class="flmngr-dialog-head">
+            <strong id="flmngr-recent-title"><?php esc_html_e( 'Recently changed files', 'file-editor' ); ?></strong>
+            <button type="button" class="flmngr-icon-only" id="flmngr-recent-close" aria-label="<?php esc_attr_e( 'Close', 'file-editor' ); ?>"><span class="dashicons dashicons-no-alt"></span></button>
+        </div>
+        <div class="flmngr-dialog-body">
+            <p class="description" style="margin-top:0;"><?php esc_html_e( 'Folder:', 'file-editor' ); ?> <code id="flmngr-recent-path">/</code></p>
+            <div class="flmngr-csearch-row">
+                <label for="flmngr-recent-days"><?php esc_html_e( 'Changed during the last', 'file-editor' ); ?></label>
+                <select id="flmngr-recent-days">
+                    <option value="1"><?php esc_html_e( '1 day', 'file-editor' ); ?></option>
+                    <option value="7" selected><?php esc_html_e( '7 days', 'file-editor' ); ?></option>
+                    <option value="30"><?php esc_html_e( '30 days', 'file-editor' ); ?></option>
+                    <option value="90"><?php esc_html_e( '90 days', 'file-editor' ); ?></option>
+                </select>
+                <button type="submit" class="button button-primary" id="flmngr-recent-go"><?php esc_html_e( 'Show', 'file-editor' ); ?></button>
+            </div>
+            <p id="flmngr-recent-status" class="description" role="status" aria-live="polite"></p>
+            <div id="flmngr-recent-results" class="flmngr-csearch-results"></div>
+        </div>
+    </form>
+</div>
+<!-- Quick Open Modal (Ctrl+P) -->
+<div id="flmngr-quick-modal" class="flmngr-code-modal flmngr-quick-modal" hidden>
+    <div class="flmngr-dialog-card" role="dialog" aria-modal="true" aria-labelledby="flmngr-quick-title">
+        <div class="flmngr-dialog-head">
+            <strong id="flmngr-quick-title"><?php esc_html_e( 'Go to file', 'file-editor' ); ?></strong>
+            <button type="button" class="flmngr-icon-only" id="flmngr-quick-close" aria-label="<?php esc_attr_e( 'Close', 'file-editor' ); ?>"><span class="dashicons dashicons-no-alt"></span></button>
+        </div>
+        <div class="flmngr-dialog-body">
+            <input type="search" id="flmngr-quick-input" class="regular-text" style="width:100%;" autocomplete="off" placeholder="<?php esc_attr_e( 'File name or part of the path, e.g. header.php', 'file-editor' ); ?>" />
+            <p id="flmngr-quick-status" class="description" role="status" aria-live="polite"></p>
+            <div id="flmngr-quick-results" class="flmngr-quick-results"></div>
+        </div>
+    </div>
 </div>

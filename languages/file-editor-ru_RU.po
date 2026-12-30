@@ -1,0 +1,1332 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: File Editor\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"X-Domain: file-editor\n"
+"PO-Revision-Date: 2026-12-15 19:15+0000\n"
+"Language: ru_RU\n"
+"Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
+
+msgid " B"
+msgstr " Б"
+
+msgid " MB limit"
+msgstr " МБ"
+
+msgid " exceeds the "
+msgstr " превышает лимит "
+
+msgid " files)"
+msgstr " ф.)"
+
+msgid " files, for example: "
+msgstr " шт., например: "
+
+msgid " items"
+msgstr " элементов"
+
+msgid " items; only part of the list is shown."
+msgstr " элементов; показана только часть списка."
+
+msgid " · Files: "
+msgstr " · Файлов: "
+
+msgid " · Scan limited to the first "
+msgstr " · Расчёт ограничен первыми "
+
+msgid " · Subfolders: "
+msgstr " · Подпапок: "
+
+msgid "\" has been modified. Close the tab without saving?"
+msgstr "» изменён. Закрыть вкладку без сохранения?"
+
+msgid "\" permanently?"
+msgstr "» без возможности восстановления?"
+
+msgid "). Continue?"
+msgstr "). Продолжить?"
+
+msgid ", backup created"
+msgstr ", бэкап создан"
+
+msgid ". Protected system paths will be skipped ("
+msgstr ". Защищённые системные пути будут пропущены ("
+
+msgid "1 day"
+msgstr "1 день"
+
+msgid "30 days"
+msgstr "30 дней"
+
+msgid "7 days"
+msgstr "7 дней"
+
+msgid "90 days"
+msgstr "90 дней"
+
+msgid ": "
+msgstr " уже есть файлы: "
+
+msgid "A fatal PHP error occurred during the admin request."
+msgstr "Во время проверки административной части сайта произошла фатальная ошибка PHP."
+
+msgid "A fatal PHP error occurred during the front-end request."
+msgstr "Во время проверки публичной части сайта произошла фатальная ошибка PHP."
+
+#, php-format
+msgid "A fatal PHP error occurred while loading: %s."
+msgstr "При загрузке произошла критическая ошибка PHP: %s."
+
+msgid "A file in the archive exceeds the 50 MB limit."
+msgstr "Файл внутри архива превышает лимит 50 МБ."
+
+msgid "ABSPATH (Site root)"
+msgstr "ABSPATH (Корень сайта)"
+
+msgid "Absolute URL"
+msgstr "Абсолютная ссылка"
+
+msgid "Access denied for your account or role."
+msgstr "Доступ запрещён для вашей учётной записи или роли."
+
+#, php-format
+msgid "Access is granted to roles that cannot upload files in WordPress: %s. In the uploads mode they can upload, rename and delete files in wp-content/uploads."
+msgstr "Доступ выдан ролям, которые в WordPress не могут загружать файлы: %s. В режиме uploads они смогут загружать, переименовывать и удалять файлы в wp-content/uploads."
+
+msgid "Access to ABSPATH, wp-content, and PHP/executable code editing is restricted to Administrators (and Super Admins on WordPress Multisite) to prevent remote code execution through lower-privileged roles. WordPress system files can be edited safely (with backups and automatic rollback), but deleting or renaming critical system paths is blocked."
+msgstr "Доступ к ABSPATH, wp-content и редактированию PHP/исполняемого кода разрешён только Администратору (и Супер-администратору на WordPress Multisite), чтобы исключить RCE через младшие роли. Системные файлы WordPress можно безопасно редактировать (с бэкапом и авто-откатом), но удаление и переименование критических системных путей заблокированы."
+
+msgid "Action"
+msgstr "Действие"
+
+msgid "Actions"
+msgstr "Действия"
+
+msgid "Add to favorites"
+msgstr "Добавить в избранное"
+
+msgid "All"
+msgstr "Все"
+
+msgid "All File Editor activity"
+msgstr "Все действия в редакторе файлов"
+
+msgid "Allowed roles"
+msgstr "Разрешённые роли"
+
+msgid "An item with the duplicate name already exists."
+msgstr "Элемент с таким именем копии уже существует."
+
+msgid "An item with the target name already exists."
+msgstr "Целевое имя уже занято."
+
+msgid "An item with this name already exists."
+msgstr "Элемент с таким именем уже существует."
+
+msgid "Appearance of the built-in editor toolbar and search panel."
+msgstr "Оформление верхней панели и панели поиска во встроенном редакторе."
+
+msgid "Apply"
+msgstr "Применить"
+
+msgid "Apply this action"
+msgstr "Применить выбранное действие."
+
+msgid "Archive"
+msgstr "В архив"
+
+msgid "Archive not found."
+msgstr "Архив не найден."
+
+msgid "Archive: "
+msgstr "Архив: "
+
+msgid "Archives"
+msgstr "Архивы"
+
+msgid "Attempted to access a path outside the root directory."
+msgstr "Обнаружена попытка выхода за пределы корневой директории."
+
+msgid "B"
+msgstr "Б"
+
+msgid "Back"
+msgstr "Назад"
+
+msgid "Backup"
+msgstr "Бэкап"
+
+msgid "Backup from "
+msgstr "Бэкап от "
+
+msgid "Backup not found."
+msgstr "Бэкап не найден."
+
+msgid "Backups"
+msgstr "Бэкапы"
+
+msgid "Backups and change history of this file"
+msgstr "Бэкапы и история изменений этого файла"
+
+msgid "Below: what changed on the server since you opened the file."
+msgstr "Ниже: что изменилось на сервере с момента, когда вы открыли файл."
+
+msgid "Binary files cannot be edited in the text editor."
+msgstr "Бинарный файл нельзя редактировать в текстовом редакторе."
+
+msgid "Binary files cannot be saved from the text editor."
+msgstr "Бинарный файл нельзя сохранить через текстовый редактор."
+
+msgid "Blocked"
+msgstr "Заблокировано"
+
+msgid "Blocked actions"
+msgstr "Заблокированные действия"
+
+msgid "Blocked creating \"{file_path}\" in a protected location ({details})"
+msgstr "Заблокировано создание «{file_path}» в защищённом каталоге ({details})"
+
+msgid "Blocked creating archive in protected location \"{file_path}\" ({details})"
+msgstr "Заблокировано создание архива в защищённом каталоге «{file_path}» ({details})"
+
+msgid "Blocked deletion of protected \"{file_path}\" ({details})"
+msgstr "Заблокировано удаление защищённого «{file_path}» ({details})"
+
+msgid "Blocked editing of protected file \"{file_path}\" ({details})"
+msgstr "Заблокировано редактирование защищённого файла «{file_path}» ({details})"
+
+msgid "Blocked extracting archive \"{file_path}\" to a protected location ({details})"
+msgstr "Заблокирована распаковка архива «{file_path}» в защищённый каталог ({details})"
+
+msgid "Blocked renaming of protected \"{file_path}\" ({details})"
+msgstr "Заблокировано переименование защищённого «{file_path}» ({details})"
+
+msgid "Blocked upload to protected folder \"{file_path}\" ({details})"
+msgstr "Заблокирована загрузка в защищённую папку «{file_path}» ({details})"
+
+msgid "CSS file"
+msgstr "Файл CSS"
+
+msgid "Calculate size"
+msgstr "Подсчитать размер"
+
+msgid "Calculating..."
+msgstr "Расчёт..."
+
+msgid "Cancel"
+msgstr "Отмена"
+
+msgid "Cancel without making changes"
+msgstr "Отменить операцию без изменений."
+
+msgid "Changed during the last"
+msgstr "Изменённые за последние"
+
+msgid "Changed files: "
+msgstr "Изменённых файлов: "
+
+msgid "Changes"
+msgstr "Изменения"
+
+msgid "Check PHP syntax and run a loopback health check with automatic rollback on fatal errors"
+msgstr "Проверять синтаксис PHP и выполнять loopback-проверку с авто-откатом при фатальной ошибке"
+
+msgid "Classic light"
+msgstr "Светлая классическая"
+
+msgid "Clear the list"
+msgstr "Очистить список"
+
+msgid "Close"
+msgstr "Закрыть"
+
+msgid "Close (Esc)"
+msgstr "Закрыть (Esc)"
+
+msgid "Close search"
+msgstr "Скрыть поиск"
+
+msgid "Close tab"
+msgstr "Закрыть вкладку"
+
+msgid "Code"
+msgstr "Код"
+
+msgid "Code editor and protection"
+msgstr "Редактор кода и защита"
+
+msgid "Code syntax highlighting theme"
+msgstr "Цветовая тема подсветки кода"
+
+msgid "Collapse"
+msgstr "Свернуть"
+
+msgid "Color scheme for the code editor background and syntax highlighting."
+msgstr "Цветовая схема фона и подсветки синтаксиса в редакторе кода."
+
+msgid "Compact"
+msgstr "Компактный"
+
+msgid "Compare and restore"
+msgstr "Сравнить и восстановить"
+
+msgid "Confirmation"
+msgstr "Подтверждение"
+
+msgid "Copied to clipboard"
+msgstr "Скопировано в буфер обмена"
+
+msgid "Copy"
+msgstr "Копировать"
+
+msgid "Could not copy to clipboard"
+msgstr "Не удалось скопировать в буфер обмена"
+
+msgid "Could not create a temporary ZIP archive."
+msgstr "Не удалось создать временный ZIP-архив."
+
+msgid "Could not create the archive"
+msgstr "Ошибка упаковки"
+
+msgid "Could not create the item"
+msgstr "Не удалось создать элемент"
+
+msgid "Could not create the item. Check write permissions."
+msgstr "Не удалось создать элемент. Проверьте права записи."
+
+msgid "Could not delete the item"
+msgstr "Ошибка удаления"
+
+msgid "Could not delete the items"
+msgstr "Ошибка удаления"
+
+msgid "Could not duplicate the item"
+msgstr "Не удалось дублировать элемент"
+
+msgid "Could not duplicate the item. It may contain unsupported files or exceed the safe copy limit."
+msgstr "Не удалось дублировать элемент. Возможно, он содержит неподдерживаемые файлы или превышает безопасный лимит копирования."
+
+msgid "Could not extract the archive"
+msgstr "Ошибка распаковки архива"
+
+msgid "Could not load the directory"
+msgstr "Не удалось загрузить каталог"
+
+msgid "Could not load the file list"
+msgstr "Не удалось загрузить список файлов"
+
+msgid "Could not load the history"
+msgstr "Не удалось загрузить историю"
+
+msgid "Could not open the archive for writing."
+msgstr "Не удалось открыть архив для записи."
+
+msgid "Could not open the file"
+msgstr "Не удалось открыть файл"
+
+msgid "Could not read the ZIP archive."
+msgstr "Не удалось прочитать ZIP-архив."
+
+msgid "Could not read the archive"
+msgstr "Ошибка чтения архива"
+
+msgid "Could not read the backup"
+msgstr "Не удалось прочитать бэкап"
+
+msgid "Could not read the file"
+msgstr "Ошибка чтения файла"
+
+msgid "Could not rename the item"
+msgstr "Ошибка переименования"
+
+msgid "Could not rename the item."
+msgstr "Ошибка переименования."
+
+msgid "Could not save the file"
+msgstr "Ошибка сохранения"
+
+msgid "Could not save the file."
+msgstr "Не удалось сохранить файл."
+
+msgid "Create"
+msgstr "Создать"
+
+msgid "Create ZIP archive"
+msgstr "Создать архив ZIP"
+
+msgid "Create a protected backup (.bak.php in wp-content/file-editor-backups/) before saving a file"
+msgstr "Создавать защищённую копию (.bak.php в wp-content/file-editor-backups/) перед сохранением файла"
+
+msgid "Create in directory "
+msgstr "Создание в директории "
+
+msgid "Created"
+msgstr "Создан"
+
+msgid "Created archive \"{file_path}\" ({details}) in File Editor"
+msgstr "Создал архив «{file_path}» ({details}) в редакторе файлов"
+
+msgid "Created file \"{file_path}\" in File Editor"
+msgstr "Создал файл «{file_path}» в редакторе файлов"
+
+msgid "Created folder \"{file_path}\" in File Editor"
+msgstr "Создал папку «{file_path}» в редакторе файлов"
+
+msgid "Created, renamed and deleted files"
+msgstr "Созданные, переименованные и удалённые файлы"
+
+msgid "Creating archive: "
+msgstr "Упаковка: "
+
+msgid "Creating, editing, uploading, extracting, and deleting files are disabled in wp-config.php."
+msgstr "создание, редактирование, загрузка, распаковка и удаление файлов отключены в wp-config.php."
+
+msgid "DISALLOW_FILE_EDIT restriction:"
+msgstr "Ограничение DISALLOW_FILE_EDIT:"
+
+msgid "Dark"
+msgstr "Тёмная"
+
+msgid "Dark (default)"
+msgstr "Тёмная (по умолчанию)"
+
+msgid "Default root directory"
+msgstr "Корневая директория по умолчанию"
+
+msgid "Delete"
+msgstr "Удалить"
+
+msgid "Delete \""
+msgstr "Удалить «"
+
+msgid "Delete backups and the audit log (wp-content/file-editor-backups/) when the plugin is deleted"
+msgstr "Удалять бэкапы и журнал аудита (wp-content/file-editor-backups/) при удалении плагина"
+
+msgid "Delete item"
+msgstr "Удалить элемент"
+
+msgid "Delete selected items"
+msgstr "Удалить выбранные элементы"
+
+msgid "Deleted"
+msgstr "Удалён"
+
+msgid "Deleted \"{file_path}\" in File Editor"
+msgstr "Удалил «{file_path}» в редакторе файлов"
+
+msgid "Deleted old File Editor backups ({details})"
+msgstr "Удалены старые бэкапы редактора файлов ({details})"
+
+msgid "Deletion blocked: selected WordPress system files or directories are protected (wp-admin and wp-includes are read-only)."
+msgstr "Удаление запрещено: выбранные системные файлы или каталоги WordPress защищены (wp-admin и wp-includes открыты только для чтения)."
+
+msgid "Deletion was blocked"
+msgstr "Удаление запрещено"
+
+msgid "Directory loading failed"
+msgstr "Ошибка загрузки каталога"
+
+msgid "Directory not found."
+msgstr "Директория не найдена."
+
+msgid "Directory tree"
+msgstr "Дерево каталогов"
+
+msgid "Discard changes"
+msgstr "Отменить изменения"
+
+msgid "Dismiss notice"
+msgstr "Скрыть уведомление"
+
+msgid "Download"
+msgstr "Скачать"
+
+msgid "Download ZIP"
+msgstr "Скачать ZIP"
+
+msgid "Download file"
+msgstr "Скачать файл"
+
+msgid "Downloaded"
+msgstr "Скачан"
+
+msgid "Downloaded ZIP \"{file_path}\" ({details}) in File Editor"
+msgstr "Скачал ZIP «{file_path}» ({details}) в редакторе файлов"
+
+msgid "Downloaded file \"{file_path}\" in File Editor"
+msgstr "Скачал файл «{file_path}» в редакторе файлов"
+
+msgid "Downloads"
+msgstr "Скачивания"
+
+msgid "Dracula (dark purple)"
+msgstr "Dracula (Тёмная фиолетовая)"
+
+msgid "Drop files here"
+msgstr "Перетащите файлы сюда"
+
+msgid "Drop files here or click to upload to the current folder"
+msgstr "Перетащите файлы сюда или нажмите для загрузки в текущую папку"
+
+msgid "Duplicate"
+msgstr "Дублировать"
+
+msgid "Duplicated"
+msgstr "Дублирован"
+
+msgid "Duplicated \"{file_path}\" to \"{destination}\" in File Editor"
+msgstr "Дублировал «{file_path}» в «{destination}» в редакторе файлов"
+
+msgid "Edit file"
+msgstr "Редактировать файл"
+
+msgid "Edit of \"{file_path}\" caused a PHP error and was rolled back"
+msgstr "Правка «{file_path}» вызвала ошибку PHP и была откатана"
+
+msgid "Edited"
+msgstr "Отредактирован"
+
+msgid "Edited file \"{file_path}\" in File Editor"
+msgstr "Отредактировал файл «{file_path}» в редакторе файлов"
+
+msgid "Edited files"
+msgstr "Отредактированные файлы"
+
+msgid "Editing and uploading executable code (.php, .htaccess, etc.) are disabled by the WordPress configuration."
+msgstr "редактирование и загрузка исполняемого кода (.php, .htaccess и др.) отключены конфигурацией WordPress."
+
+msgid "Editing and uploading executable files are disabled by the DISALLOW_FILE_EDIT constant in wp-config.php."
+msgstr "Редактирование и загрузка исполняемых файлов отключены константой DISALLOW_FILE_EDIT в wp-config.php."
+
+msgid "Editor font size"
+msgstr "Размер шрифта в редакторе файлов"
+
+msgid "Editor panel theme"
+msgstr "Тема панели редактора"
+
+msgid "Enter from 2 to 200 characters to search."
+msgstr "Введите для поиска от 2 до 200 символов."
+
+msgid "Executable files in uploads are a common sign of a hacked site — check them first."
+msgstr "Исполняемые файлы в uploads — частый признак взлома, проверьте их в первую очередь."
+
+msgid "Existing files"
+msgstr "Существующие файлы"
+
+msgid "Existing files found: "
+msgstr "Найдено существующих файлов: "
+
+msgid "Existing files will be replaced during extraction ("
+msgstr "При распаковке будут заменены существующие файлы ("
+
+msgid "Exit full screen"
+msgstr "Свернуть"
+
+msgid "Expand"
+msgstr "Развернуть"
+
+msgid "Extra large"
+msgstr "Крупнейший"
+
+msgid "Extract and overwrite"
+msgstr "Распаковать с заменой"
+
+msgid "Extract here"
+msgstr "Распаковать сюда"
+
+msgid "Extract to folder"
+msgstr "Распаковать в папку"
+
+msgid "Extract to subfolder"
+msgstr "Распаковать в подпапку"
+
+msgid "Extracted archive \"{file_path}\" to \"{destination}\" in File Editor"
+msgstr "Распаковал архив «{file_path}» в «{destination}» в редакторе файлов"
+
+msgid "Favorites"
+msgstr "Избранное"
+
+msgid "File"
+msgstr "Файл"
+
+msgid "File Editor"
+msgstr "Редактор файлов"
+
+msgid "File Editor Logger"
+msgstr "Журнал редактора файлов"
+
+msgid "File Editor action \"{file_editor_action}\" on \"{file_path}\""
+msgstr "Действие редактора файлов «{file_editor_action}» над «{file_path}»"
+
+msgid "File List"
+msgstr "Список файлов"
+
+msgid "File Manager Settings"
+msgstr "Настройки файлового менеджера"
+
+msgid "File changes are disabled by the DISALLOW_FILE_MODS constant in wp-config.php."
+msgstr "Изменение файлов отключено константой DISALLOW_FILE_MODS в wp-config.php."
+
+msgid "File contents"
+msgstr "Содержимое файла"
+
+msgid "File history"
+msgstr "История файла"
+
+msgid "File in wp-admin / wp-includes is read-only: editing and saving are disabled"
+msgstr "Файл из wp-admin / wp-includes открыт только для чтения: редактирование и сохранение запрещены"
+
+msgid "File manager and open file tabs"
+msgstr "Вкладки менеджера и открытых файлов"
+
+msgid "File name or part of the path, e.g. header.php"
+msgstr "Имя файла или часть пути, например header.php"
+
+msgid "File not found."
+msgstr "Файл не найден."
+
+msgid "File or directory not found."
+msgstr "Файл или директория не найдены."
+
+msgid "File upload failed"
+msgstr "Ошибка загрузки файлов"
+
+msgid "Files already exist"
+msgstr "Файлы уже существуют"
+
+msgid "Files already exist in "
+msgstr "В папке "
+
+msgid "Files changed recently in this folder and its subfolders"
+msgstr "Файлы, недавно изменённые в этой папке и её подпапках"
+
+msgid "Files extracted: "
+msgstr "Распаковано файлов: "
+
+msgid "Files in wp-admin and wp-includes are read-only and cannot be edited."
+msgstr "Файлы в каталогах wp-admin и wp-includes открыты только для чтения и запрещены для редактирования."
+
+msgid "Files skipped: "
+msgstr "Пропущено файлов: "
+
+msgid "Files uploaded: "
+msgstr "Загружено файлов: "
+
+msgid "Filter by file name..."
+msgstr "Фильтр по имени файла..."
+
+msgid "Find"
+msgstr "Поиск"
+
+msgid "Find and replace (Ctrl+F)"
+msgstr "Поиск и замена (Ctrl+F)"
+
+msgid "Find text..."
+msgstr "Найти текст..."
+
+msgid "Folder"
+msgstr "Папка"
+
+msgid "Folder navigation"
+msgstr "Навигация по папкам"
+
+msgid "Folder not found."
+msgstr "Папка не найдена."
+
+msgid "Folder size: "
+msgstr "Размер папки: "
+
+msgid "Folder:"
+msgstr "Папка:"
+
+msgid "Font size (folders and files)"
+msgstr "Размер шрифта (папки и файлы)"
+
+msgid "Full screen"
+msgstr "На весь экран"
+
+msgid "Full screen (F11)"
+msgstr "На весь экран (F11)"
+
+msgid "GB"
+msgstr "ГБ"
+
+msgid "Go to file"
+msgstr "Перейти к файлу"
+
+msgid "Go to file (Ctrl+P)"
+msgstr "Перейти к файлу (Ctrl+P)"
+
+msgid "Go up one level"
+msgstr "Перейти на уровень выше"
+
+msgid "History"
+msgstr "История"
+
+msgid "In the editor"
+msgstr "В редакторе"
+
+msgid "In the editor now"
+msgstr "Сейчас в редакторе"
+
+msgid "Invalid security token."
+msgstr "Недействительный токен безопасности."
+
+msgid "Item duplicated: "
+msgstr "Создана копия: "
+
+msgid "Items to delete: "
+msgstr "Будет удалено элементов: "
+
+msgid "JavaScript file"
+msgstr "Файл JS"
+
+msgid "KB"
+msgstr "КБ"
+
+msgid "Keep backups per file:"
+msgstr "Хранить бэкапов на файл:"
+
+msgid "Large"
+msgstr "Крупный"
+
+msgid "Large (default)"
+msgstr "Крупный (по умолчанию)"
+
+msgid "Larger"
+msgstr "Крупнее"
+
+msgid "Largest"
+msgstr "Максимальный"
+
+msgid "Last change: "
+msgstr "Последнее изменение: "
+
+msgid "Light (WordPress Light)"
+msgstr "Светлая (WordPress Light)"
+
+msgid "Light (default)"
+msgstr "Светлая (по умолчанию)"
+
+msgid "Load the server version"
+msgstr "Загрузить версию с сервера"
+
+msgid "Loading file list..."
+msgstr "Загрузка списка файлов..."
+
+msgid "Loading the file list..."
+msgstr "Загрузка списка файлов..."
+
+msgid "Loading..."
+msgstr "Загрузка..."
+
+msgid "Logs who edited, created, renamed, deleted, uploaded or downloaded files in File Editor"
+msgstr "Записывает, кто редактировал, создавал, переименовывал, удалял, загружал или скачивал файлы в редакторе файлов"
+
+msgid "MB"
+msgstr "МБ"
+
+msgid "Match case"
+msgstr "Учитывать регистр"
+
+msgid "Matches replaced: "
+msgstr "Заменено совпадений: "
+
+msgid "Matches: "
+msgstr "Совпадений: "
+
+msgid "Maximum file size (MB)"
+msgstr "Макс. размер файла (МБ)"
+
+msgid "Media"
+msgstr "Медиа"
+
+msgid "Medium"
+msgstr "Средний"
+
+msgid "Modified"
+msgstr "Изменён"
+
+msgid "Monokai (high contrast dark)"
+msgstr "Monokai (Тёмная контрастная)"
+
+msgid "Name"
+msgstr "Имя"
+
+msgid "New file"
+msgstr "Новый файл"
+
+msgid "New folder"
+msgstr "Новая папка"
+
+msgid "New name for "
+msgstr "Новое имя для "
+
+msgid "Next"
+msgstr "Вперёд"
+
+msgid "Next file (→)"
+msgstr "Следующий файл (→)"
+
+msgid "Next match (Enter)"
+msgstr "Следующее совпадение (Enter)"
+
+msgid "No actions recorded for this file."
+msgstr "Для этого файла действий не записано."
+
+msgid "No backups yet. A backup is created before each save if backups are enabled in the settings."
+msgstr "Бэкапов пока нет. Бэкап создаётся перед каждым сохранением, если бэкапы включены в настройках."
+
+msgid "No differences."
+msgstr "Различий нет."
+
+msgid "No files were changed in this period."
+msgstr "За этот период файлы не менялись."
+
+msgid "No files were received for upload."
+msgstr "Файлы для загрузки не получены."
+
+msgid "No files were selected for download."
+msgstr "Не выбраны файлы для выгрузки."
+
+msgid "No items were selected to archive."
+msgstr "Не выбраны элементы для архивации."
+
+msgid "Nord (cool dark blue)"
+msgstr "Nord (Холодная тёмно-синяя)"
+
+msgid "Nothing found."
+msgstr "Ничего не найдено."
+
+msgid "OK"
+msgstr "ОК"
+
+msgid "On the server now"
+msgstr "Сейчас на сервере"
+
+msgid "One Dark (dark)"
+msgstr "One Dark (Тёмная)"
+
+msgid "Only an administrator can modify or delete executable files."
+msgstr "Изменение или удаление исполняемых файлов разрешено только администратору."
+
+msgid "Only an administrator can upload or modify executable files."
+msgstr "Загрузка или изменение исполняемых файлов разрешены только администратору."
+
+msgid "Only part of the files is listed: the site is too large."
+msgstr "В списке только часть файлов: сайт слишком большой."
+
+msgid "Only the first matches are shown; refine the search."
+msgstr "Показаны только первые совпадения; уточните запрос."
+
+msgid "Open File Manager"
+msgstr "Открыть файловый менеджер"
+
+msgid "Open folder"
+msgstr "Открыть папку"
+
+msgid "Opened files appear here."
+msgstr "Здесь появятся открытые файлы."
+
+msgid "Overwrite"
+msgstr "Перезаписать"
+
+msgid "Overwrite existing files in "
+msgstr "Перезаписать существующие файлы в "
+
+msgid "Overwrite existing files?"
+msgstr "Перезаписать существующие файлы?"
+
+msgid "Overwrite existing files? "
+msgstr "Перезаписать существующие файлы? "
+
+msgid "Overwrite with my version"
+msgstr "Перезаписать моей версией"
+
+msgid "PHP file"
+msgstr "Файл PHP"
+
+#, php-format
+msgid "PHP syntax error on line %d: %s"
+msgstr "Синтаксическая ошибка PHP на строке %d: %s"
+
+msgid "Parent directory not found."
+msgstr "Родительская директория не найдена."
+
+msgid "Plugin version"
+msgstr "Версия плагина"
+
+msgid "Preview"
+msgstr "Предпросмотр"
+
+msgid "Previous file (←)"
+msgstr "Предыдущий файл (←)"
+
+msgid "Previous match (Shift+Enter)"
+msgstr "Предыдущее совпадение (Shift+Enter)"
+
+msgid "Protected system paths were not deleted: "
+msgstr "Защищённые системные пути не удалены: "
+
+msgid "Protected system paths were skipped: "
+msgstr "Пропущены защищённые системные пути: "
+
+msgid "Read only"
+msgstr "Только чтение"
+
+msgid "Read only: items in wp-admin and wp-includes cannot be edited, renamed, or deleted"
+msgstr "Только чтение: объекты в wp-admin и wp-includes запрещено править, переименовывать и удалять"
+
+msgid "Read-only mode (DISALLOW_FILE_MODS):"
+msgstr "Режим только для чтения (DISALLOW_FILE_MODS):"
+
+msgid "Reading archive..."
+msgstr "Чтение архива..."
+
+msgid "Recent actions"
+msgstr "Последние действия"
+
+msgid "Recent files"
+msgstr "Недавние файлы"
+
+msgid "Recently changed"
+msgstr "Недавно изменённые"
+
+msgid "Recently changed files"
+msgstr "Недавно изменённые файлы"
+
+msgid "Refresh tree"
+msgstr "Обновить дерево"
+
+msgid "Relative link"
+msgstr "Относительная ссылка"
+
+msgid "Remove from favorites"
+msgstr "Убрать из избранного"
+
+msgid "Rename"
+msgstr "Переименовать"
+
+msgid "Renamed"
+msgstr "Переименован"
+
+msgid "Renamed \"{file_path}\" to \"{destination}\" in File Editor"
+msgstr "Переименовал «{file_path}» в «{destination}» в редакторе файлов"
+
+msgid "Replace"
+msgstr "Заменить"
+
+msgid "Replace all"
+msgstr "Заменить все"
+
+msgid "Replace existing files"
+msgstr "Заменить все совпадающие файлы."
+
+msgid "Replace with..."
+msgstr "Заменить на..."
+
+msgid "Request failed"
+msgstr "Ошибка выполнения запроса"
+
+msgid "Restore this version"
+msgstr "Восстановить эту версию"
+
+msgid "Restoring saves this version as the current file (the current version is backed up first)."
+msgstr "При восстановлении эта версия сохраняется как текущий файл (перед этим текущая версия попадает в бэкап)."
+
+msgid "Roles other than Administrator get access only in the wp-content/uploads mode and can use only the file types allowed in the Media Library."
+msgstr "Роли, кроме администратора, получают доступ только в режиме wp-content/uploads и могут работать только с типами файлов, разрешёнными в медиатеке."
+
+msgid "Rolled back after a PHP error"
+msgstr "Откатан после ошибки PHP"
+
+msgid "Save"
+msgstr "Сохранить"
+
+msgid "Save changes (Ctrl+S)"
+msgstr "Сохранить изменения (Ctrl+S)"
+
+msgid "Save changes?"
+msgstr "Сохранить изменения?"
+
+msgid "Saved ("
+msgstr "Сохранено ("
+
+msgid "Saved version"
+msgstr "Сохранённая версия"
+
+msgid "Saving..."
+msgstr "Сохранение..."
+
+msgid "Search"
+msgstr "Искать"
+
+msgid "Search failed"
+msgstr "Поиск не удался"
+
+msgid "Search in files"
+msgstr "Поиск в файлах"
+
+msgid "Search text inside files of this folder and its subfolders"
+msgstr "Искать текст внутри файлов этой папки и её подпапок"
+
+msgid "Searching..."
+msgstr "Идёт поиск..."
+
+msgid "Security notice:"
+msgstr "Важно по безопасности:"
+
+msgid "Selected WordPress system files/directories are protected from deletion. You can edit their code in the editor tab."
+msgstr "Выбранные системные файлы/каталоги WordPress защищены от удаления. Вы можете редактировать их код во вкладке редактора."
+
+msgid "Selected items: "
+msgstr "Выбрано элементов: "
+
+msgid "Sets the folder opened when you enter the file manager."
+msgstr "Определяет корневую папку, которая открывается при входе в менеджер."
+
+msgid "Sets the font size for both the folder tree and the file list."
+msgstr "Задаёт размер шрифта одновременно для левого дерева папок и списка файлов."
+
+msgid "Sets the monospace font size in the built-in code editor."
+msgstr "Отдельно настраивает размер моноширинного шрифта внутри встроенного редактора кода."
+
+msgid "Settings"
+msgstr "Настройки"
+
+msgid "Show"
+msgstr "Показать"
+
+msgid "Show changes before saving:"
+msgstr "Показывать изменения перед сохранением:"
+
+msgid "Show unsaved changes"
+msgstr "Показать несохранённые изменения"
+
+msgid "Site folders"
+msgstr "Папки сайта"
+
+msgid "Site root"
+msgstr "Корень сайта"
+
+msgid "Size"
+msgstr "Размер"
+
+msgid "Skip"
+msgstr "Пропустить"
+
+msgid "Skip existing files"
+msgstr "Не заменять существующие файлы."
+
+msgid "Small"
+msgstr "Мелкий"
+
+msgid "Solarized Light (warm light)"
+msgstr "Solarized Light (Тёплая светлая)"
+
+msgid "Standard (default)"
+msgstr "Стандартный (по умолчанию)"
+
+msgid "Star a file in the editor to add it here."
+msgstr "Отметьте файл звёздочкой в редакторе, чтобы добавить его сюда."
+
+msgid "System file"
+msgstr "Системный файл"
+
+msgid "System file protected from deletion and renaming; editing is protected by a .bak.php backup and automatic rollback"
+msgstr "Системный файл защищён от удаления и переименования; редактирование защищено бэкапом .bak.php и авто-откатом"
+
+msgid "System item"
+msgstr "Системный объект"
+
+msgid "System item: protected from deletion and renaming; code editing is allowed"
+msgstr "Системный объект: защищён от удаления и переименования; редактирование кода разрешено"
+
+msgid "Target directory not found."
+msgstr "Целевая директория не найдена."
+
+msgid "Text file"
+msgstr "Файл TXT"
+
+msgid "Text to find, e.g. eval( or base64_decode"
+msgstr "Текст для поиска, например eval( или base64_decode"
+
+msgid "The PHP ZipArchive extension is not available on this server."
+msgstr "Расширение PHP ZipArchive недоступно на сервере."
+
+msgid "The PHP ZipArchive extension is not installed."
+msgstr "Модуль PHP ZipArchive не установлен."
+
+msgid "The ZIP archive is invalid or corrupted."
+msgstr "Повреждённый ZIP-архив."
+
+#, php-format
+msgid "The archive contains too many items (maximum: %d)."
+msgstr "Архив содержит слишком много элементов (макс. %d)."
+
+msgid "The archive extraction data limit was exceeded."
+msgstr "Превышен лимит объёма данных при распаковке архива."
+
+msgid "The archive is empty"
+msgstr "Архив пуст"
+
+msgid "The change caused a critical PHP error and was automatically rolled back: "
+msgstr "Изменение вызвало критическую ошибку PHP на сайте и было автоматически отменено: "
+
+msgid "The destination directory is not writable."
+msgstr "Папка назначения недоступна для записи."
+
+msgid "The extraction target directory is unavailable."
+msgstr "Целевая директория для распаковки недоступна."
+
+msgid "The file \""
+msgstr "Файл «"
+
+msgid "The file could not be found."
+msgstr "Файл не найден."
+
+msgid "The file exceeds the editor limit (32 MB)."
+msgstr "Файл превышает лимит редактора (32 МБ)."
+
+msgid "The file is read-only."
+msgstr "Файл доступен только для чтения."
+
+msgid "The file is read-only. Saving changes is not allowed."
+msgstr "Файл открыт только для чтения. Сохранение изменений запрещено."
+
+#, php-format
+msgid "The file is too large to show changes. Size before: %1$s bytes, after: %2$s bytes."
+msgstr "Файл слишком большой, чтобы показать изменения. Размер до: %1$s байт, после: %2$s байт."
+
+msgid "The file is too large to show the changes."
+msgstr "Файл слишком большой, чтобы показать изменения."
+
+msgid "The file is write-protected on the server."
+msgstr "Файл защищён от записи на сервере."
+
+msgid "The file limit was reached; search in a smaller folder."
+msgstr "Достигнут лимит файлов; ищите в папке поменьше."
+
+msgid "The file or folder name cannot be empty."
+msgstr "Имя файла или папки не может быть пустым."
+
+msgid "The file to edit could not be found."
+msgstr "Файл для редактирования не найден."
+
+msgid "The file was changed on the server"
+msgstr "Файл изменён на сервере"
+
+msgid "The file was changed on the server after you opened it (FTP, deploy, another tab or user)."
+msgstr "Файл был изменён на сервере после того, как вы его открыли (FTP, деплой, другая вкладка или пользователь)."
+
+msgid "The file was changed on the server after you opened it (FTP, deploy, another tab or user). Overwrite those changes with your version?"
+msgstr "Файл был изменён на сервере после того, как вы его открыли (FTP, деплой, другая вкладка или пользователь). Перезаписать эти изменения вашей версией?"
+
+msgid "The file was changed on the server after you opened it."
+msgstr "Файл был изменён на сервере после того, как вы его открыли."
+
+msgid "The file was saved, but the site health check could not be completed, so a PHP error would not have been rolled back automatically. Check the site manually."
+msgstr "Файл сохранён, но проверить работу сайта не удалось, поэтому при ошибке PHP автоматического отката не было бы. Проверьте сайт вручную."
+
+msgid "The name cannot be empty."
+msgstr "Имя не может быть пустым."
+
+msgid "The parent directory is unavailable or does not exist."
+msgstr "Родительская папка недоступна или не существует."
+
+msgid "The path is outside the allowed area."
+msgstr "Путь выходит за пределы разрешённой области."
+
+msgid "The server version was loaded. Press Ctrl+Z to get your text back."
+msgstr "Загружена версия с сервера. Нажмите Ctrl+Z, чтобы вернуть свой текст."
+
+msgid "The target file could not be found."
+msgstr "Целевой файл не найден."
+
+msgid "The time limit was reached; search in a smaller folder."
+msgstr "Достигнут лимит времени; ищите в папке поменьше."
+
+msgid "The total extracted size exceeds the 200 MB limit."
+msgstr "Суммарный объём распаковки превышает лимит 200 МБ."
+
+msgid "This file type is not allowed for your role. You can use the same file types as in the Media Library."
+msgstr "Этот тип файла недоступен для вашей роли. Можно использовать те же типы файлов, что и в медиатеке."
+
+msgid "This folder contains more than "
+msgstr "Папка содержит более "
+
+msgid "This folder is empty or no items match your search"
+msgstr "Папка пуста или ничего не найдено"
+
+msgid "This folder is too large to check safely; the operation was blocked."
+msgstr "Папка слишком велика для безопасной проверки; операция запрещена."
+
+msgid "This is a WordPress system file. Check the changes before saving."
+msgstr "Это системный файл WordPress. Проверьте изменения перед сохранением."
+
+msgid "This item cannot be duplicated."
+msgstr "Этот элемент нельзя дублировать."
+
+msgid "This system file or directory is protected from duplication."
+msgstr "Этот системный файл или папка защищены от дублирования."
+
+msgid "This system file or directory is protected from renaming. Code editing is still available."
+msgstr "Системный файл или каталог защищён от переименования. Редактирование кода остаётся доступным."
+
+msgid "Too many changed files; choose a shorter period or a smaller folder."
+msgstr "Слишком много изменённых файлов; выберите период короче или папку поменьше."
+
+msgid "Total size: "
+msgstr "Общий размер: "
+
+msgid "Type part of a file name or path."
+msgstr "Введите часть имени файла или пути."
+
+msgid "Uninstall"
+msgstr "Удаление плагина"
+
+msgid "Unsaved changes"
+msgstr "Несохранённые изменения"
+
+msgid "Up"
+msgstr "Наверх"
+
+msgid "Update"
+msgstr "Обновить"
+
+msgid "Update only when the source file is newer"
+msgstr "Заменить только если исходный файл новее существующего."
+
+msgid "Upload"
+msgstr "Загрузить"
+
+msgid "Uploaded"
+msgstr "Загружен"
+
+msgid "Uploaded and overwrote file \"{file_path}\" in File Editor"
+msgstr "Загрузил с перезаписью файл «{file_path}» в редакторе файлов"
+
+msgid "Uploaded file \"{file_path}\" in File Editor"
+msgstr "Загрузил файл «{file_path}» в редакторе файлов"
+
+msgid "Uploads and archives"
+msgstr "Загрузки и архивы"
+
+msgid "Very large"
+msgstr "Очень крупный"
+
+msgid "View archive contents"
+msgstr "Состав архива"
+
+msgid "View file (read only)"
+msgstr "Просмотр файла (только чтение)"
+
+msgid "When you opened it"
+msgstr "Когда вы открыли"
+
+msgid "Will be saved"
+msgstr "Будет сохранено"
+
+msgid "Wrap"
+msgstr "Перенос"
+
+msgid "Wrap long lines"
+msgstr "Перенос длинных строк"
+
+msgid "You do not have permission to access the file manager."
+msgstr "Недостаточно прав для просмотра файлового менеджера."
+
+msgid "You do not have permission to change these settings."
+msgstr "Недостаточно прав для изменения настроек."
+
+msgid "Your changes may conflict."
+msgstr "Ваши изменения могут конфликтовать."
+
+msgid "ZIP archive not found."
+msgstr "ZIP-архив не найден."
+
+msgid "code"
+msgstr "код"
+
+msgid "code in uploads"
+msgstr "код в uploads"
+
+msgid "could not save the file"
+msgstr "не удалось сохранить файл"
+
+msgid "files"
+msgstr "ф."
+
+msgid "files checked: "
+msgstr "проверено файлов: "
+
+msgid "files: "
+msgstr "файлов: "
+
+msgid "for WordPress system files"
+msgstr "для системных файлов WordPress"
+
+msgid "for all files"
+msgstr "для всех файлов"
+
+msgid "health check not completed"
+msgstr "проверка сайта не выполнена"
+
+msgid "invalid file name"
+msgstr "недопустимое имя файла"
+
+msgid "is editing this file now"
+msgstr "сейчас редактирует этот файл"
+
+msgid "item"
+msgstr "эл."
+
+msgid "items"
+msgstr "эл."
+
+msgid "never"
+msgstr "никогда"
+
+msgid "newest shown: "
+msgstr "показаны самые новые: "
+
+msgid "not recommended: this role cannot upload files to the Media Library"
+msgstr "не рекомендуется: эта роль не может загружать файлы в медиатеку"
+
+msgid "0 keeps all backups; enabling or lowering a positive limit deletes older copies, including after saves."
+msgstr "0 — хранить все копии; включение или уменьшение положительного лимита удаляет старые копии, в том числе после сохранений."
+
+msgid "since"
+msgstr "с"
+
+msgid "system files cannot be overwritten by uploads (open the file in the code editor)"
+msgstr "системный файл нельзя перезаписать загрузкой (откройте его в редакторе кода)"
+
+msgid "unchanged lines: "
+msgstr "без изменений строк: "
+
+msgid "upload error #"
+msgstr "ошибка загрузки #"
+
+msgid "wp-admin and wp-includes are read-only"
+msgstr "Каталоги wp-admin и wp-includes открыты только для чтения"
+
+msgid "wp-admin and wp-includes are read-only: archives cannot be created there."
+msgstr "Каталоги wp-admin и wp-includes открыты только для чтения: создание архива внутри них запрещено."
+
+msgid "wp-admin and wp-includes are read-only: archives cannot be extracted there."
+msgstr "Каталоги wp-admin и wp-includes открыты только для чтения: распаковка архивов сюда запрещена."
+
+msgid "wp-admin and wp-includes are read-only: creating files and folders is not allowed."
+msgstr "Каталоги wp-admin и wp-includes открыты только для чтения: создание файлов и папок запрещено."
+
+msgid "wp-admin and wp-includes are read-only: file uploads are not allowed."
+msgstr "Каталоги wp-admin и wp-includes открыты только для чтения: загрузка файлов запрещена."
+
+msgid "wp-admin and wp-includes are read-only: renaming is not allowed."
+msgstr "Каталоги wp-admin и wp-includes открыты только для чтения: переименование запрещено."
+
+msgid "wp-admin and wp-includes are read-only: viewing, searching, and downloading are allowed"
+msgstr "Каталоги wp-admin и wp-includes открыты только для чтения: разрешены просмотр, поиск и скачивание"

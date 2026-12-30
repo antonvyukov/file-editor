@@ -90,7 +90,14 @@ class FILE_EDITOR_Admin {
         check_admin_referer( 'file_editor_save_settings' );
 
         $input = isset( $_POST[ FILE_EDITOR_OPTION_KEY ] ) ? wp_unslash( $_POST[ FILE_EDITOR_OPTION_KEY ] ) : array();
-        update_option( FILE_EDITOR_OPTION_KEY, $this->sanitize_settings( $input ) );
+        $previous = $this->security->get_backups_per_file();
+        $clean    = $this->sanitize_settings( $input );
+        update_option( FILE_EDITOR_OPTION_KEY, $clean );
+
+        // Only an intentionally enabled or lowered limit prunes existing copies.
+        if ( $clean['backups_per_file'] > 0 && ( 0 === $previous || $clean['backups_per_file'] < $previous ) ) {
+            $this->security->prune_all_backups();
+        }
 
         wp_safe_redirect( admin_url( 'admin.php?page=file-editor' ) );
         exit;
@@ -100,13 +107,20 @@ class FILE_EDITOR_Admin {
         $clean = array();
         $clean['root_scope']       = in_array( $input['root_scope'] ?? '', array( 'abspath', 'wp-content', 'uploads' ), true ) ? $input['root_scope'] : 'abspath';
         $clean['max_upload_mb']    = max( 1, min( 1024, (int) ( $input['max_upload_mb'] ?? 100 ) ) );
-        $clean['allowed_roles']    = ! empty( $input['allowed_roles'] ) ? array_map( 'sanitize_key', (array) $input['allowed_roles'] ) : array( 'administrator' );
+        // Only roles that exist on this site.
+        $existing_roles            = array_keys( wp_roles()->get_names() );
+        $roles                     = ! empty( $input['allowed_roles'] ) ? array_map( 'sanitize_key', (array) $input['allowed_roles'] ) : array();
+        $roles                     = array_values( array_intersect( array_unique( $roles ), $existing_roles ) );
+        $clean['allowed_roles']    = ! empty( $roles ) ? $roles : array( 'administrator' );
         $clean['editor_theme']     = in_array( $input['editor_theme'] ?? '', array( 'dark', 'light' ), true ) ? $input['editor_theme'] : 'light';
         $clean['syntax_theme']     = in_array( $input['syntax_theme'] ?? '', array( 'default', 'one-dark', 'dracula', 'monokai', 'nord', 'solarized-light' ), true ) ? $input['syntax_theme'] : 'default';
         $clean['ui_font_size']     = max( 12, min( 18, (int) ( $input['ui_font_size'] ?? 15 ) ) );
         $clean['editor_font_size'] = max( 11, min( 20, (int) ( $input['editor_font_size'] ?? 13 ) ) );
         $clean['backup_on_save']   = ! empty( $input['backup_on_save'] );
+        $clean['backups_per_file'] = max( 0, min( 100, (int) ( $input['backups_per_file'] ?? 0 ) ) );
         $clean['php_lint_check']   = ! empty( $input['php_lint_check'] );
+        $clean['diff_before_save'] = in_array( $input['diff_before_save'] ?? '', array( 'never', 'protected', 'all' ), true ) ? $input['diff_before_save'] : 'protected';
+        $clean['delete_data_on_uninstall'] = ! empty( $input['delete_data_on_uninstall'] );
         return $clean;
     }
 
@@ -128,7 +142,15 @@ class FILE_EDITOR_Admin {
 
         wp_enqueue_style( 'dashicons' );
         wp_enqueue_style( 'file-editor-admin', FILE_EDITOR_PLUGIN_URL . 'assets/css/flmngr-wp-admin.css', array(), FILE_EDITOR_VERSION );
-        wp_enqueue_script( 'file-editor-admin', FILE_EDITOR_PLUGIN_URL . 'assets/js/flmngr-wp-admin.js', array( 'jquery' ), FILE_EDITOR_VERSION, true );
+        // Linters bundled with WordPress, used by CodeMirror's lint addon for JS, CSS, JSON and HTML files.
+        foreach ( array( 'jshint', 'csslint', 'jsonlint', 'htmlhint' ) as $linter ) {
+            if ( wp_script_is( $linter, 'registered' ) ) {
+                wp_enqueue_script( $linter );
+            }
+        }
+
+        // heartbeat: "someone else is editing this file" warnings.
+        wp_enqueue_script( 'file-editor-admin', FILE_EDITOR_PLUGIN_URL . 'assets/js/flmngr-wp-admin.js', array( 'jquery', 'heartbeat', 'wp-i18n' ), FILE_EDITOR_VERSION, true );
 
         $default_path = '/';
         $theme_dir    = function_exists( 'get_stylesheet_directory' ) ? get_stylesheet_directory() : '';
@@ -138,6 +160,8 @@ class FILE_EDITOR_Admin {
                 $default_path = $this->security->to_relative_path( $real_theme );
             }
         }
+
+        wp_set_script_translations( 'file-editor-admin', 'file-editor', FILE_EDITOR_PLUGIN_DIR . 'languages' );
 
         wp_localize_script( 'file-editor-admin', 'FlmngrWPConfig', array(
             'ajaxUrl'          => admin_url( 'admin-ajax.php' ),
@@ -156,9 +180,10 @@ class FILE_EDITOR_Admin {
             'editorFontSize'   => max( 11, min( 20, (int) ( $options['editor_font_size'] ?? 13 ) ) ),
             'codeMirror'       => $cm_settings,
             'locale'           => determine_locale(),
-            'translations'     => file_editor_get_translations(),
             'isMultisite'      => is_multisite(),
             'canEditCode'      => $this->security->user_can_edit_code(),
+            'diffBeforeSave'   => in_array( $options['diff_before_save'] ?? 'protected', array( 'never', 'protected', 'all' ), true ) ? $options['diff_before_save'] : 'protected',
+            'currentUser'      => wp_get_current_user()->user_login,
             'disallowFileMods' => $this->security->is_file_mods_disabled(),
             'disallowFileEdit' => $this->security->is_file_edit_disabled(),
             'features'         => array(
